@@ -5,6 +5,16 @@
 
 {% block extra_head %}
 <style>
+    :root {
+        --primary: #167ba3;
+        --primary-hover: #116b8f;
+        --secondary: #41aebe;
+        --bg-gradient: #f0f8fc;
+        --glass-border: #dcebf2;
+        --text-muted: #607985;
+        --card-shadow: 0 10px 25px -5px rgba(22, 123, 163, 0.08), 0 8px 10px -6px rgba(22, 123, 163, 0.05);
+    }
+
     .dashboard-container {
         width: 100%;
         margin: calc(var(--timer-bar-h, 0px) + 0rem) auto 0;
@@ -15,10 +25,10 @@
         background: rgba(255, 255, 255, 0.8);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.4);
+        border: 1px solid var(--glass-border);
         border-radius: 24px;
         padding: 2rem;
-        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        box-shadow: var(--card-shadow);
     }
 
     .stats-card {

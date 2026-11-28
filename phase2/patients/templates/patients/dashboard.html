@@ -11,17 +11,17 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --primary: #059669;
-            --primary-light: #d1fae5;
-            --primary-hover: #047857;
-            --primary-dark: #065f46;
-            --secondary: #2563eb;
-            --bg: #f0fdf4;
+            --primary: #167ba3;
+            --primary-light: #e4f3fa;
+            --primary-hover: #116b8f;
+            --primary-dark: #0d5962;
+            --secondary: #41aebe;
+            --bg: #f0f8fc;
             --bg-card: #ffffff;
-            --border: #e2e8f0;
+            --border: #dcebf2;
             --text-main: #0f172a;
-            --text-muted: #64748b;
-            --shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.08);
+            --text-muted: #607985;
+            --shadow: 0 10px 25px -5px rgba(22, 123, 163, 0.08), 0 8px 10px -6px rgba(22, 123, 163, 0.05);
             --sidebar-w: 260px;
         }
 
@@ -42,8 +42,8 @@
         /* ===== SIDEBAR ===== */
         .sidebar {
             width: var(--sidebar-w);
-            background: linear-gradient(180deg, #065f46 0%, #059669 100%);
-            color: #fff;
+            background: linear-gradient(180deg, #ffffff 0%, #edf7fb 100%);
+            color: var(--text-main);
             position: fixed;
             top: var(--timer-bar-h, 0px);
             left: 0;
@@ -59,13 +59,14 @@
             display: flex;
             align-items: center;
             gap: .7rem;
-            border-bottom: 1px solid rgba(255, 255, 255, .15);
+            border-bottom: 1px solid var(--border);
         }
 
         .sidebar-brand-icon {
             width: 36px;
             height: 36px;
-            background: rgba(255, 255, 255, .2);
+            background: var(--primary-light);
+            color: var(--primary);
             border-radius: 10px;
             display: flex;
             align-items: center;
@@ -87,7 +88,7 @@
             align-items: center;
             gap: .8rem;
             padding: .85rem 1.5rem;
-            color: rgba(255, 255, 255, .75);
+            color: var(--text-muted);
             text-decoration: none;
             font-weight: 500;
             font-size: .95rem;
@@ -97,9 +98,9 @@
 
         .sidebar-nav a:hover,
         .sidebar-nav a.active {
-            color: #fff;
-            background: rgba(255, 255, 255, .12);
-            border-left-color: #fff;
+            color: var(--primary);
+            background: #e4f3fa;
+            border-left-color: var(--primary);
         }
 
         .sidebar-nav a svg {
@@ -108,7 +109,7 @@
 
         .sidebar-user {
             padding: 1.2rem 1.5rem;
-            border-top: 1px solid rgba(255, 255, 255, .15);
+            border-top: 1px solid var(--border);
             display: flex;
             align-items: center;
             gap: .6rem;
@@ -117,7 +118,8 @@
         .sidebar-user-avatar {
             width: 36px;
             height: 36px;
-            background: rgba(255, 255, 255, .2);
+            background: var(--primary-light);
+            color: var(--primary);
             border-radius: 50%;
             display: flex;
             align-items: center;
