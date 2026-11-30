@@ -1240,6 +1240,93 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* NetraScreen patient portal - mirrors the centralised NetraScreen dashboard style */
+        :root {
+            --sidebar-w: 220px;
+            --primary: #2a78a4;
+            --primary-light: #edf6fb;
+            --primary-dark: #1d3557;
+            --bg: #f4f8fb;
+            --border: #e6edf3;
+        }
+        body { background: #f4f8fb; }
+        .sidebar {
+            width: var(--sidebar-w);
+            background: #1d3557;
+            color: #fff;
+        }
+        .sidebar-brand {
+            height: 82px;
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255,255,255,.10);
+        }
+        .sidebar-brand img { height: 46px !important; background: #fff; padding: 3px; }
+        .sidebar-nav { padding-top: 14px; }
+        .sidebar-nav a, .sidebar-nav button {
+            width: calc(100% - 20px);
+            min-height: 42px;
+            margin: 3px 10px;
+            padding: 10px 12px;
+            border-left: 0;
+            border-radius: 7px;
+            color: #c9d4e3;
+        }
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            color: #fff;
+            background: #2e6aa1;
+            border-left: 0;
+        }
+        .sidebar-user {
+            border-top: 1px solid rgba(255,255,255,.10);
+            color: #fff;
+        }
+        .sidebar-user-avatar { background: #eaf5fb; color: #1d3557; }
+        .sidebar-user-role { opacity: .75; }
+        .main { background: #f4f8fb; }
+        .page { max-width: 1180px; padding: 28px 30px 50px; }
+        .page-header { padding: 4px 0 18px; margin-bottom: 12px; }
+        .page-header h1 { font-size: 25px; }
+        .page-header p { color: #73869a; }
+        .stats-row { grid-template-columns: repeat(3, minmax(180px, 1fr)); gap: 16px; }
+        .stat-card {
+            min-height: 92px;
+            border-radius: 10px;
+            border-color: #e6edf3;
+            box-shadow: 0 5px 18px rgba(30,73,109,.04);
+        }
+        .stat-icon { width: 44px; height: 44px; border-radius: 10px; }
+        .stat-icon.green { background: #edf6fb; }
+        .stat-icon.blue { background: #edf7f3; color: #27a178; }
+        .stat-icon.amber { background: #fff3e9; }
+        .stat-label { color: #7c8da0; }
+        .card { border-radius: 10px; border-color: #e6edf3; box-shadow: 0 5px 18px rgba(30,73,109,.04); }
+        .card-header { padding: 18px 20px; }
+        .card-body { padding: 18px 20px; }
+        .floating-book-btn {
+            position: static !important;
+            height: 38px;
+            padding: 0 14px;
+            border: 0;
+            border-radius: 8px;
+            background: #2a78a4;
+            color: #fff;
+        }
+        .page-header > div:last-child > div:last-child {
+            background: #edf6fb !important;
+            color: #1d3557 !important;
+            box-shadow: none !important;
+            border: 1px solid #ddeaf2;
+        }
+        @media(max-width:768px) {
+            .sidebar { width: 220px; }
+            .main { margin-left: 0; }
+            .page { padding: 76px 16px 40px; }
+            .stats-row { grid-template-columns: 1fr; }
+            .mobile-header { background: #1d3557; border:0; }
+            .hamburger svg { stroke: #fff; }
+        }
     </style>
 </head>
 

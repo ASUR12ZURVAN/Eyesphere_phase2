@@ -35,6 +35,11 @@ class OptometristDashboardPageView(LoginRequiredMixin, UserPassesTestMixin, Temp
         context = super().get_context_data(**kwargs)
         user = self.request.user
         context['examinations'] = EyeExamination.objects.filter(optometrist=user).select_related('patient', 'consultant').order_by('-created_at')
+        context['total_patients'] = Patient.objects.count()
+        context['total_doctors'] = Optometrist.objects.filter(role='doctor', is_active=True).count()
+        context['total_optometrists'] = Optometrist.objects.filter(role='optometrist', is_active=True).count()
+        context['corporate_camps'] = Patient.objects.filter(login_type='corporate').values('company_name').distinct().count()
+        context['active_examinations'] = EyeExamination.objects.filter(is_completed=False).count()
         
         # Only corporate optometrists can see corporate data
         if user.designation == 'corporate':

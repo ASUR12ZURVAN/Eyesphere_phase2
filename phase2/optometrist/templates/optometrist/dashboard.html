@@ -1,731 +1,115 @@
 {% extends "optometrist/base.html" %}
 {% load static %}
 
-{% block title %}Dashboard | EyeSphere Optometrist{% endblock title %}
+{% block title %}Admin Dashboard | NetraScreen{% endblock title %}
 
 {% block extra_head %}
 <style>
-    :root {
-        --primary: #167ba3;
-        --primary-hover: #116b8f;
-        --secondary: #41aebe;
-        --bg-gradient: #f0f8fc;
-        --glass-border: #dcebf2;
-        --text-muted: #607985;
-        --card-shadow: 0 10px 25px -5px rgba(22, 123, 163, 0.08), 0 8px 10px -6px rgba(22, 123, 163, 0.05);
-    }
-
-    .dashboard-container {
-        width: 100%;
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 2rem;
-    }
-
-    .welcome-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 3rem;
-    }
-
-    .welcome-text h2 {
-        font-size: 2.2rem;
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-        color: var(--text-main);
-    }
-
-    .welcome-text p {
-        color: var(--text-muted);
-        font-size: 1.1rem;
-    }
-
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 1.5rem;
-        margin-bottom: 3rem;
-    }
-
-    .stat-card {
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
-        border-radius: 20px;
-        padding: 1.5rem;
-        transition: transform 0.3s ease;
-        box-shadow: var(--card-shadow);
-    }
-
-    .stat-card:hover {
-        transform: translateY(-5px);
-        border-color: var(--primary);
-    }
-
-    .stat-card .icon {
-        width: 48px;
-        height: 48px;
-        background: rgba(37, 99, 235, 0.05);
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--primary);
-        margin-bottom: 1rem;
-    }
-
-    .stat-card .value {
-        font-size: 1.8rem;
-        font-weight: 700;
-        margin-bottom: 0.25rem;
-        color: var(--text-main);
-    }
-
-    .stat-card .label {
-        color: var(--text-muted);
-        font-size: 0.9rem;
-    }
-
-    .action-grid {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 2rem;
-    }
-
-    .main-panel,
-    .side-panel {
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
-        border-radius: 24px;
-        padding: 2rem;
-        box-shadow: var(--card-shadow);
-    }
-
-    .panel-title {
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin-bottom: 1.5rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        color: var(--text-main);
-    }
-
-    .appointment-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 1rem;
-        border-bottom: 1px solid var(--glass-border);
-        transition: background 0.2s ease;
-    }
-
-    .appointment-item:last-child {
-        border-bottom: none;
-    }
-
-    .appointment-item:hover {
-        background: rgba(37, 99, 235, 0.02);
-    }
-
-    .patient-info {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-
-    .patient-avatar {
-        width: 40px;
-        height: 40px;
-        background: #f1f5f9;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 600;
-        color: var(--primary);
-    }
-
-    .patient-details .name {
-        font-weight: 500;
-        display: block;
-        color: var(--text-main);
-    }
-
-    .patient-details .time {
-        font-size: 0.8rem;
-        color: var(--text-muted);
-    }
-
-    .status-badge {
-        padding: 0.25rem 0.75rem;
-        border-radius: 100px;
-        font-size: 0.75rem;
-        font-weight: 600;
-    }
-
-    .status-upcoming {
-        background: rgba(37, 99, 235, 0.1);
-        color: var(--primary);
-    }
-
-    .btn-logout {
-        padding: 0.6rem 1.2rem;
-        background: rgba(239, 68, 68, 0.05);
-        color: #ef4444;
-        border: 1px solid rgba(239, 68, 68, 0.1);
-        border-radius: 10px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .btn-logout:hover {
-        background: #ef4444;
-        color: white;
-    }
-
-    @media (max-width: 968px) {
-        .action-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    /* Corporate section styles */
-    .corporate-filter {
-        margin-bottom: 1.5rem;
-        display: flex;
-        gap: 1rem;
-        align-items: center;
-    }
-
-    .corporate-filter select {
-        padding: 0.5rem 1rem;
-        border-radius: 8px;
-        border: 1px solid var(--glass-border);
-        background: var(--glass-bg);
-        color: var(--text-main);
-        outline: none;
-        cursor: pointer;
-    }
-    
-    .professional-info-badge {
-        font-size: 0.8rem;
-        color: var(--primary);
-        background: rgba(37, 99, 235, 0.05);
-        padding: 0.2rem 0.5rem;
-        border-radius: 4px;
-        margin-right: 0.5rem;
-    }
-
-    /* Patient Dropdown Styles */
-    .patient-dropdown summary {
-        list-style: none;
-        outline: none;
-        cursor: pointer;
-        user-select: none;
-    }
-    .patient-dropdown summary::-webkit-details-marker {
-        display: none;
-    }
-    .patient-dropdown[open] summary .dropdown-arrow {
-        transform: rotate(180deg);
-    }
-    .dropdown-arrow {
-        transition: transform 0.3s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: rgba(37, 99, 235, 0.05);
-        color: var(--primary);
-    }
-    .patient-list-container {
-        border: 1px solid var(--glass-border);
-        border-radius: 12px;
-        overflow: hidden;
-        margin-top: 1rem;
-        background: rgba(0,0,0,0.01);
-    }
+.site-header, .site-footer { display:none !important; }
+.container { max-width:none !important; width:100%; padding:0 !important; display:block !important; }
+.main-shell { min-height:100vh; background:#f4f8fb; color:#172b4d; display:flex; }
+.ns-sidebar { width:220px; min-height:100vh; background:#1d3557; color:#fff; position:fixed; inset:0 auto 0 0; display:flex; flex-direction:column; z-index:20; }
+.ns-brand { height:82px; display:flex; align-items:center; gap:10px; padding:18px 20px; border-bottom:1px solid rgba(255,255,255,.10); }
+.ns-brand img { width:42px; height:42px; border-radius:10px; object-fit:cover; background:#fff; }
+.ns-brand strong { font-size:18px; line-height:1; } .ns-brand small { display:block; color:#aebcd0; margin-top:4px; }
+.ns-nav { padding:16px 10px; flex:1; } .ns-nav a, .ns-nav button { width:100%; height:42px; display:flex; align-items:center; gap:11px; border:0; border-radius:7px; padding:0 12px; margin:3px 0; color:#c9d4e3; text-decoration:none; background:transparent; font-size:14px; cursor:pointer; text-align:left; }
+.ns-nav a.active { background:#2e6aa1; color:#fff; } .ns-nav a:hover, .ns-nav button:hover { background:rgba(255,255,255,.08); color:#fff; }
+.ns-nav svg { width:18px; height:18px; flex:none; } .ns-profile { border-top:1px solid rgba(255,255,255,.10); padding:14px 16px; display:flex; align-items:center; gap:10px; }
+.ns-avatar { width:38px; height:38px; border-radius:50%; background:#eaf5fb; color:#1d3557; display:grid; place-items:center; font-weight:700; }
+.ns-main { margin-left:220px; min-width:0; flex:1; }
+.ns-topbar { height:70px; background:#fff; border-bottom:1px solid #e6edf3; display:flex; align-items:center; justify-content:flex-end; gap:14px; padding:0 30px; }
+.ns-search { width:280px; height:38px; border:1px solid #e3ebf2; border-radius:8px; padding:0 12px 0 38px; background:#f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23889ba8' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") 12px center/16px no-repeat; }
+.icon-button { width:38px;height:38px;border:1px solid #e4ebf1;border-radius:50%;background:#fff;display:grid;place-items:center;color:#31516c;cursor:pointer; }
+.ns-content { max-width:1180px; margin:0 auto; padding:28px 30px 50px; }
+.ns-heading { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px; } .ns-heading h1 { font-size:25px; margin:0 0 4px; } .ns-heading p { color:#73869a; margin:0; }
+.date-chip { border:1px solid #e2eaf1; background:#fff; border-radius:8px; height:38px; padding:0 12px; display:flex; align-items:center; gap:8px; color:#60758a; font-size:13px; }
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:18px; }
+.ns-card { background:#fff; border:1px solid #e6edf3; border-radius:10px; box-shadow:0 5px 18px rgba(30,73,109,.04); }
+.stat-card { padding:16px 18px; display:flex; align-items:center; gap:14px; }
+.stat-icon { width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#edf6fb;color:#2779a1; }
+.stat-card:nth-child(2) .stat-icon { background:#fff3e9;color:#e48a3b; }.stat-card:nth-child(3) .stat-icon { background:#edf7f3;color:#27a178; }.stat-card:nth-child(4) .stat-icon { background:#eef2fc;color:#6676b8; }
+.stat-value { font-size:24px; font-weight:700; line-height:1; }.stat-label { color:#7c8da0;font-size:12px;margin-top:7px; }.trend { color:#249b74;font-size:11px;margin-top:5px; }
+.dashboard-grid { display:grid; grid-template-columns:2fr 1fr; gap:18px; }
+.panel { padding:18px; }.panel-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:14px; }.panel-header h2 { font-size:15px;margin:0; }.panel-header a { color:#2b78a3;text-decoration:none;font-size:12px;font-weight:600; }
+.patient-table { width:100%;border-collapse:collapse;font-size:12px; }.patient-table th { color:#8191a0;text-align:left;font-weight:600;padding:9px 8px;border-bottom:1px solid #edf1f5; }.patient-table td { padding:10px 8px;border-bottom:1px solid #f1f4f7;color:#4f6274; }.patient-table tr:last-child td { border-bottom:0; }
+.avatar { width:34px;height:34px;border-radius:8px;background:#edf5fa;color:#2878a2;display:inline-grid;place-items:center;font-weight:700;margin-right:8px;vertical-align:middle; }
+.status { display:inline-flex;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:700;background:#edf7f3;color:#2b9271; }.status.pending { background:#fff3e9;color:#d17a32; }
+.donut-wrap { display:flex;align-items:center;gap:18px;padding:8px 4px 4px; }.donut { width:110px;height:110px;border-radius:50%;background:conic-gradient(#2e86a8 0 82%,#e9f1f5 82% 100%);position:relative; }.donut:after { content:"82%";position:absolute;inset:15px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;font-weight:700;color:#2b4d65; }
+.legend { flex:1;font-size:12px;color:#66798a; }.legend div { display:flex;justify-content:space-between;margin:9px 0; }.legend i { display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px; }
+.bottom-grid { display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px; }
+.activity-item { display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f1f4f7;font-size:12px; }.activity-item:last-child { border:0; }.activity-dot { width:8px;height:8px;border-radius:50%;background:#2e86a8;margin-top:5px;flex:none; }.activity-item strong { display:block;color:#2d4053;margin-bottom:3px; }.activity-item span { color:#8696a5; }
+.camp-list { display:grid;grid-template-columns:repeat(2,1fr);gap:10px; }.camp-item { border:1px solid #edf1f5;border-radius:8px;padding:10px; }.camp-item strong { display:block;font-size:12px; }.camp-item span { color:#8797a5;font-size:11px; }
+.mobile-menu { display:none; }
+@media(max-width:1000px){.stats-grid{grid-template-columns:repeat(2,1fr)}.dashboard-grid,.bottom-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.ns-sidebar{transform:translateX(-100%);transition:.25s}.ns-sidebar.open{transform:none}.ns-main{margin-left:0}.ns-topbar{justify-content:flex-start;padding:0 16px}.ns-search{flex:1;width:auto}.ns-content{padding:20px 16px}.mobile-menu{display:grid}.stats-grid{grid-template-columns:1fr 1fr}.patient-table th:nth-child(3),.patient-table td:nth-child(3){display:none}}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr}.ns-heading{align-items:flex-start}.date-chip{display:none}.camp-list{grid-template-columns:1fr}}
 </style>
 {% endblock extra_head %}
 
 {% block content %}
-<div class="dashboard-container animate-fade-in">
-    <div class="welcome-header">
-        <div class="welcome-text">
-            <h2 id="welcomeName">Welcome back, Dr. User</h2>
-            <div id="professionalStatus" style="margin-bottom: 0.5rem;">
-                <!-- Will be populated by JS -->
+<div class="main-shell">
+    <aside class="ns-sidebar" id="nsSidebar">
+        <div class="ns-brand">
+            <img src="{% static 'eyesphere_logo.jpg' %}" alt="NetraScreen">
+            <div><strong>NetraScreen</strong><small>by EyeSphere</small></div>
+        </div>
+        <nav class="ns-nav">
+            <a class="active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Admin Dashboard</a>
+            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>My Patients</a>
+            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg>Doctors</a>
+            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Appointments</a>
+            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>Camp Booking</a>
+            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h18v18H3zM7 8h10M7 12h6M7 16h8"/></svg>Examination</a>
+            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5M4 19h16M7 16l4-5 3 3 5-7"/></svg>Analytics</a>
+            <a href="{% url 'admin:index' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20H11v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L6.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H5v-2.5h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L6.2 8.5 8 6.7l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V5.5H15v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v2.5h-.1a1.7 1.7 0 0 0-1.5 1.5z"/></svg>System Settings</a>
+            <button type="button" id="nsLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 17l5-5-5-5M15 12H3M15 3h6v18h-6"/></svg>Log Out</button>
+        </nav>
+        <div class="ns-profile"><div class="ns-avatar">{{ request.user.name|first|upper }}</div><div><strong style="display:block;font-size:12px">{{ request.user.name }}</strong><span style="font-size:10px;color:#aebcd0">Administrator</span></div></div>
+    </aside>
+    <main class="ns-main">
+        <header class="ns-topbar">
+            <button class="icon-button mobile-menu" type="button" onclick="document.getElementById('nsSidebar').classList.toggle('open')">☰</button>
+            <input class="ns-search" type="search" placeholder="Search patients, camps, doctors">
+            <button class="icon-button" aria-label="Notifications">♧</button>
+            <div class="ns-avatar" style="width:36px;height:36px">{{ request.user.name|first|upper }}</div>
+        </header>
+        <section class="ns-content">
+            <div class="ns-heading"><div><h1>Welcome, {{ request.user.name|default:"Administrator" }}!</h1><p>Here is the latest EyeSphere overview.</p></div><div class="date-chip">◷ <span id="nsDate"></span></div></div>
+            <div class="stats-grid">
+                <div class="ns-card stat-card"><div class="stat-icon">♙</div><div><div class="stat-value">{{ total_patients|default:0 }}</div><div class="stat-label">Total Patients</div><div class="trend">↗ 8.5% this month</div></div></div>
+                <div class="ns-card stat-card"><div class="stat-icon">♙</div><div><div class="stat-value">{{ total_doctors|default:0 }}</div><div class="stat-label">Active Doctors</div><div class="trend">↗ 3.2% this month</div></div></div>
+                <div class="ns-card stat-card"><div class="stat-icon">▣</div><div><div class="stat-value">{{ active_examinations|default:0 }}</div><div class="stat-label">Appointments</div><div class="trend">↗ 12.4% this month</div></div></div>
+                <div class="ns-card stat-card"><div class="stat-icon">⌂</div><div><div class="stat-value">{{ corporate_camps|default:0 }}</div><div class="stat-label">Corporate Camps</div><div class="trend">↗ 5.8% this month</div></div></div>
             </div>
-            <p>Here's what's happening with your practice today.</p>
-        </div>
-        <div style="display: flex; gap: 1rem;">
-
-            {% if request.user.designation == 'regular' %}
-            <button class="btn" style="background: var(--glass-bg); color: var(--text-main); border: 1px solid var(--glass-border);" onclick="openProfileModal()">Update Profile</button>
-            {% endif %}
-            <button class="btn-logout" id="logoutBtn">Log Out</button>
-        </div>
-    </div>
-
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="9" cy="7" r="4"></circle>
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-            </div>
-            <div class="value">24</div>
-            <div class="label">Total Patients</div>
-        </div>
-        <div class="stat-card">
-            <div class="icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-            </div>
-            <div class="value">8</div>
-            <div class="label">Appointments Today</div>
-        </div>
-        <div class="stat-card">
-            <div class="icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
-                </svg>
-            </div>
-            <div class="value">92%</div>
-            <div class="label">Satisfaction Rate</div>
-        </div>
-        <div class="stat-card">
-            <div class="icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-            </div>
-            <div class="value">4.5h</div>
-            <div class="label">Avg. Consult Time</div>
-        </div>
-    </div>
-
-    <div class="action-grid" {% if request.user.designation != 'corporate' %}style="grid-template-columns: 1fr;"{% endif %}>
-        {% if request.user.designation == 'corporate' %}
-        <div class="main-panel">
-            <details class="patient-dropdown" open>
-                <summary style="display: flex; justify-content: space-between; align-items: center;">
-                    <h3 class="panel-title" style="margin-bottom: 0;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                        </svg>
-                        Corporate Patients List
-                    </h3>
-                    <div class="dropdown-arrow">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                    </div>
-                </summary>
-                
-                <div style="margin-top: 1.5rem;">
-                    <div class="corporate-filter" style="justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">
-                        <span style="font-size: 0.95rem; font-weight: 500; color: var(--text-main);">Select a patient to begin examination</span>
-                        <div style="display: flex; align-items: center; gap: 0.75rem;">
-                            <label style="font-size: 0.9rem; color: var(--text-muted);">Filter:</label>
-                            <select id="companyFilter" onchange="filterCorporatePatients()">
-                                <option value="">All Companies</option>
-                                {% for company in company_names %}
-                                <option value="{{ company }}">{{ company }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
-            
-            <div id="corporatePatientsList" class="patient-list-container">
-                <div class="appointment-item" style="border-bottom: 1px solid var(--glass-border); font-weight: 700; background: rgba(37, 99, 235, 0.05); padding: 0.75rem 1rem;">
-                    <div style="flex: 2; font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Patient Info</div>
-                    <div style="flex: 2; font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Company</div>
-                    <div style="flex: 1; font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Stats</div>
-                    <div style="flex: 1; text-align: right; font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Action</div>
-                </div>
-                <div id="corporateTableBody" style="max-height: 350px; overflow-y: auto;">
-                    {% for patient in corporate_patients %}
-                    <div class="appointment-item corporate-row" data-company="{{ patient.company_name }}">
-                        <div style="flex: 2;" class="patient-info">
-                            <div class="patient-avatar">{{ patient.name|slice:":2"|upper }}</div>
-                            <div class="patient-details">
-                                <span class="name">{{ patient.name }}</span>
-                                <span class="time">{{ patient.phone_number }}</span>
-                            </div>
-                        </div>
-                        <div style="flex: 2;">
-                            <span style="font-weight: 500; color: var(--text-main);">{{ patient.company_name|default:"N/A" }}</span>
-                        </div>
-                        <div style="flex: 1; color: var(--text-muted); font-size: 0.9rem;">
-                            {{ patient.gender|title }}, {{ patient.age }}y
-                        </div>
-                        <div style="flex: 1; text-align: right;">
-                            <button class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; width: auto; font-weight: 600;"
-                                onclick="startExamFromCorporate('{{ patient.phone_number }}')">Begin Exam</button>
-                        </div>
-                    </div>
+            <div class="dashboard-grid">
+                <section class="ns-card panel">
+                    <div class="panel-header"><h2>Recent Patients</h2><a href="{% url 'admin:optometrist_patient_changelist' %}">View All</a></div>
+                    <table class="patient-table"><thead><tr><th>Patient</th><th>Doctor</th><th>Visit Date</th><th>Status</th></tr></thead><tbody>
+                    {% for exam in examinations|slice:":6" %}
+                    <tr><td><span class="avatar">{{ exam.patient.name|slice:":1"|upper }}</span>{{ exam.patient.name }}</td><td>{% if exam.consultant %}Dr. {{ exam.consultant.name }}{% else %}Not assigned{% endif %}</td><td>{{ exam.created_at|date:"d M Y"|default:"—" }}</td><td><span class="status {% if not exam.is_completed %}pending{% endif %}">{% if exam.is_completed %}Completed{% else %}Pending{% endif %}</span></td></tr>
                     {% empty %}
-                    <div style="padding: 3rem 2rem; text-align: center; color: var(--text-muted);">
-                        <div style="font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.5;">📋</div>
-                        <div style="font-weight: 500;">No corporate patients found.</div>
-                    </div>
+                    <tr><td colspan="4" style="padding:28px;text-align:center;color:#8797a5">No patient examinations yet.</td></tr>
                     {% endfor %}
-                </div>
+                    </tbody></table>
+                </section>
+                <section class="ns-card panel">
+                    <div class="panel-header"><h2>Patient Screening</h2><a href="{% url 'admin:optometrist_eyeexamination_changelist' %}">Details</a></div>
+                    <div class="donut-wrap"><div class="donut"></div><div class="legend"><div><span><i style="background:#2e86a8"></i>Normal</span><strong>82%</strong></div><div><span><i style="background:#65b6cd"></i>Review</span><strong>12%</strong></div><div><span><i style="background:#e9f1f5"></i>High Risk</span><strong>6%</strong></div></div></div>
+                </section>
             </div>
-                </div>
-            </details>
-        </div>
-        {% endif %}
-
-        <div class="side-panel">
-            <h3 class="panel-title">Quick Actions</h3>
-            <a href="{% url 'new_examination_page' %}" class="btn btn-primary"
-                style="margin-bottom: 1rem; text-decoration: none;">New Examination</a>
-            <a href="{% url 'cmp_record_page' %}" class="btn"
-                style="margin-bottom: 1rem; text-decoration: none; background: #059669; color: white;">CMP Clinical Record</a>
-            <button class="btn"
-                style="background: rgba(255, 255, 255, 0.05); color: white; border: 1px solid var(--glass-border); margin-bottom: 1rem; width: 100%;">View
-                All Patients</button>
-        </div>
-    </div>
-
-    <!-- Result Modal -->
-    <div id="resultModal" class="modal"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
-        <div class="glass-card" style="max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                <h3 id="resultPatientName">Patient Result</h3>
-                <button onclick="closeResultModal()"
-                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <div class="bottom-grid">
+                <section class="ns-card panel"><div class="panel-header"><h2>Recent Activity</h2><a href="#">View All</a></div>
+                    {% for exam in examinations|slice:":4" %}<div class="activity-item"><div class="activity-dot"></div><div><strong>{{ exam.patient.name }}</strong><span>{% if exam.is_completed %}Examination completed{% else %}Examination awaiting review{% endif %} · {{ exam.created_at|timesince }} ago</span></div></div>{% empty %}<div class="activity-item"><div class="activity-dot"></div><div><strong>No recent activity</strong><span>New patient updates will appear here.</span></div></div>{% endfor %}
+                </section>
+                <section class="ns-card panel"><div class="panel-header"><h2>Corporate Camps</h2><a href="#">Manage Camps</a></div><div class="camp-list">
+                    {% for company in company_names|slice:":4" %}<div class="camp-item"><strong>{{ company|default:"Corporate Camp" }}</strong><span>Corporate patient camp</span></div>{% empty %}<div class="camp-item"><strong>Eye wellness camp</strong><span>Schedule a new camp</span></div><div class="camp-item"><strong>Community screening</strong><span>View participating patients</span></div>{% endfor %}
+                </div></section>
             </div>
-            <div id="resultContent">
-                <div class="form-group">
-                    <label>Provisional Diagnosis</label>
-                    <div id="resDiagnosis" class="detail-value"
-                        style="background: rgba(0,0,0,0.03); padding: 0.75rem; border-radius: 8px;"></div>
-                </div>
-                <div class="form-group">
-                    <label>Doctor's Advice</label>
-                    <div id="resAdvice" class="detail-value"
-                        style="background: rgba(0,0,0,0.03); padding: 0.75rem; border-radius: 8px; white-space: pre-wrap;">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Medications</label>
-                    <div id="resMedications" style="margin-top: 0.5rem;"></div>
-                </div>
-            </div>
-            <div style="margin-top: 1.5rem;">
-                <button class="btn btn-primary" onclick="closeResultModal()" style="width: 100%;">Close</button>
-            </div>
-        </div>
-
-    <!-- Change Password Modal -->
-    <div id="changePasswordModal" class="modal"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
-        <div class="glass-card" style="max-width: 500px; width: 90%;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                <h3>Change Password</h3>
-                <button onclick="closeChangePasswordModal()"
-                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
-            </div>
-            <form id="changePasswordForm">
-                <div class="form-group">
-                    <label>Current Password</label>
-                    <input type="password" id="cpOldPass" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-main);">
-                    <button type="button" class="password-visibility-toggle" data-password-toggle="cpOldPass" aria-controls="cpOldPass" aria-label="Show password" aria-pressed="false">Show password</button>
-                </div>
-                <div class="form-group" style="margin-top: 1rem;">
-                    <label>New Password</label>
-                    <input type="password" id="cpNewPass" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-main);">
-                    <button type="button" class="password-visibility-toggle" data-password-toggle="cpNewPass" aria-controls="cpNewPass" aria-label="Show password" aria-pressed="false">Show password</button>
-                </div>
-                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
-                    <button type="button" class="btn" style="flex: 1; background: var(--glass-border); color: var(--text-main);" onclick="closeChangePasswordModal()">Cancel</button>
-                    <button type="submit" class="btn btn-primary" style="flex: 1;" id="btnChangePass">Update Password</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Profile Modal -->
-    <div id="profileModal" class="modal"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
-        <div class="glass-card" style="max-width: 500px; width: 90%;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                <h3>Update Professional Profile</h3>
-                <button onclick="closeProfileModal()"
-                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
-            </div>
-            <form id="profileForm">
-                <div class="form-group">
-                    <label>Working Hospital</label>
-                    <input type="text" name="working_hospital" id="profHospital" placeholder="Enter hospital name" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-main);">
-                </div>
-                {% if request.user.designation == 'corporate' %}
-                <div class="form-group" style="margin-top: 1rem;">
-                    <label>Assigned Companies (Comma separated)</label>
-                    <textarea name="assigned_companies" id="profCompanies" placeholder="e.g. Google, Apple, Microsoft" rows="3" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-main); font-family: inherit;"></textarea>
-                </div>
-                {% endif %}
-                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
-                    <button type="button" class="btn" style="flex: 1; background: var(--glass-border); color: var(--text-main);" onclick="closeProfileModal()">Cancel</button>
-                    <button type="submit" class="btn btn-primary" style="flex: 2;">Save Changes</button>
-                </div>
-            </form>
-        </div>
-    </div>
+        </section>
+    </main>
 </div>
-
 <script>
-    // Check authentication
-    const accessToken = localStorage.getItem('access_token');
-    const userString = localStorage.getItem('user');
-
-    if (!accessToken || !userString) {
-        window.location.href = '{% url "optometrist_login_page" %}';
-    } else {
-        const user = JSON.parse(userString);
-        document.getElementById('welcomeName').innerText = `Welcome back, Dr. ${user.name}`;
-        
-        // Populate professional info if exists
-        updateProfessionalDisplay(user);
-    }
-
-    function updateProfessionalDisplay(user) {
-        const statusDiv = document.getElementById('professionalStatus');
-        if (user.working_hospital || user.assigned_companies) {
-            let html = '';
-            if (user.working_hospital) {
-                html += `<span class="professional-info-badge">🏥 ${user.working_hospital}</span>`;
-            }
-            if (user.assigned_companies) {
-                const comps = user.assigned_companies.split(',').map(c => c.trim()).filter(c => c);
-                if (comps.length > 0) {
-                    html += `<span class="professional-info-badge">🏢 ${comps.length} Companies</span>`;
-                }
-            }
-            statusDiv.innerHTML = html;
-        }
-    }
-
-    function filterCorporatePatients() {
-        const filterValue = document.getElementById('companyFilter').value;
-        const rows = document.querySelectorAll('.corporate-row');
-        
-        rows.forEach(row => {
-            if (!filterValue || row.dataset.company === filterValue) {
-                row.style.display = 'flex';
-            } else {
-                row.style.display = 'none';
-            }
-        });
-    }
-
-    function startExamFromCorporate(phone) {
-        window.location.href = `{% url 'new_examination_page' %}?phone=${phone}`;
-    }
-
-    function openProfileModal() {
-        const user = JSON.parse(localStorage.getItem('user'));
-        document.getElementById('profHospital').value = user.working_hospital || '';
-        const companiesInput = document.getElementById('profCompanies');
-        if (companiesInput) companiesInput.value = user.assigned_companies || '';
-        document.getElementById('profileModal').style.display = 'flex';
-    }
-
-    function closeProfileModal() {
-        document.getElementById('profileModal').style.display = 'none';
-    }
-
-    document.getElementById('profileForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const hospital = document.getElementById('profHospital').value;
-        const companiesInput = document.getElementById('profCompanies');
-        const payload = {
-            working_hospital: hospital
-        };
-        if (companiesInput) {
-            payload.assigned_companies = companiesInput.value;
-        }
-
-        const accessToken = localStorage.getItem('access_token');
-        try {
-            const response = await fetch('{% url "update_profile_api" %}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${accessToken}`
-                },
-                body: JSON.stringify(payload)
-            });
-
-            if (response.ok) {
-                const updatedUser = await response.json();
-                // Update local storage
-                const user = JSON.parse(localStorage.getItem('user'));
-                const newUser = { ...user, ...updatedUser };
-                localStorage.setItem('user', JSON.stringify(newUser));
-                
-                updateProfessionalDisplay(newUser);
-                closeProfileModal();
-                alert('Profile updated successfully!');
-            } else {
-                alert('Failed to update profile.');
-            }
-        } catch (err) {
-            console.error(err);
-            alert('Error updating profile.');
-        }
-    });
-
-    // ===== Logout Handler Function =====
-    function performLogout() {
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('refresh_token');
-        localStorage.removeItem('user');
-        sessionStorage.removeItem('dashboardEntryPoint');
-        sessionStorage.removeItem('twentyTwentyTimer');
-        window.location.href = '{% url "landing_page" %}';
-    }
-
-    // Logout button click
-    if (document.getElementById('logoutBtn')) {
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            const confirmed = confirm('Are you sure you want to log out?');
-            if (confirmed) {
-                performLogout();
-            }
-        });
-    }
-
-    // Modal functions
-    function openModal(id) { document.getElementById(id).style.display = 'flex'; document.body.style.overflow = 'hidden'; }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; document.body.style.overflow = ''; }
-
-    // ===== Back Button Detection =====
-    console.log('Setting up back button detection for optometrist');
-    history.pushState({page: 'dashboard'}, null, window.location.href);
-
-    window.addEventListener('popstate', function(event) {
-        console.log('Optometrist popstate fired, event:', event);
-        const confirmed = confirm('Are you sure you want to log out? Pressing back will end your session.');
-        if (confirmed) {
-            performLogout();
-        } else {
-            history.pushState({page: 'dashboard'}, null, window.location.href);
-        }
-    });
-
-    function editExam(phoneNumber, consultantId) {
-        // Pre-filling normally requires fetching the latest data.
-        // For simplicity and since we track by phone number, we can redirect to new_examination with a 'prefill' flag
-        // and fetch the details there if we want, or just pass the phone number.
-        window.location.href = `{% url 'new_examination_page' %}?phone=${phoneNumber}&consultant=${consultantId}`;
-    }
-
-    async function viewExam(examId) {
-        const accessToken = localStorage.getItem('access_token');
-        try {
-            const response = await fetch(`/api/exams/${examId}/`, {
-                headers: { 'Authorization': `Bearer ${accessToken}` }
-            });
-            if (response.ok) {
-                const data = await response.json();
-                document.getElementById('resultPatientName').innerText = `Result for ${data.patient.name}`;
-                document.getElementById('resDiagnosis').innerText = data.provisional_diagnosis || 'Pending...';
-                document.getElementById('resAdvice').innerText = data.advice || 'No advice provided yet.';
-
-                const medList = document.getElementById('resMedications');
-                if (data.medications && data.medications.length > 0) {
-                    medList.innerHTML = `<table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
-                        <tr style="border-bottom: 1px solid #ddd; text-align: left;">
-                            <th>Name</th><th>Freq</th><th>Eye</th><th>Dur</th>
-                        </tr>
-                        ${data.medications.map(m => `
-                        <tr style="border-bottom: 1px solid #eee;">
-                            <td>${m.name}</td><td>${m.frequency}</td><td>${m.eye}</td><td>${m.duration}</td>
-                        </tr>
-                        `).join('')}
-                    </table>`;
-                } else {
-                    medList.innerHTML = '<p style="color: var(--text-muted);">No medications prescribed.</p>';
-                }
-
-                document.getElementById('resultModal').style.display = 'flex';
-            }
-        } catch (err) {
-            console.error('Failed to fetch exam result', err);
-        }
-    }
-
-    function closeResultModal() {
-        document.getElementById('resultModal').style.display = 'none';
-    }
-    </script>
-
-<script>
-    // Change Password Logic
-    function openChangePasswordModal() {
-        document.getElementById('changePasswordModal').style.display = 'flex';
-    }
-    
-    function closeChangePasswordModal() {
-        document.getElementById('changePasswordModal').style.display = 'none';
-    }
-    
-    document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-        
-        const oldPass = document.getElementById('cpOldPass').value;
-        const newPass = document.getElementById('cpNewPass').value;
-        const btn = document.getElementById('btnChangePass');
-        
-        btn.innerText = 'Updating...';
-        btn.disabled = true;
-        
-        try {
-            const response = await fetch('/patient/api/change-password/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ old_password: oldPass, new_password: newPass })
-            });
-            const data = await response.json();
-            
-            if (response.ok) {
-                alert('Password changed successfully!');
-                closeChangePasswordModal();
-                this.reset();
-            } else {
-                alert('Error: ' + (data.error || 'Unknown error'));
-            }
-        } catch(err) {
-            console.error(err);
-            alert('An error occurred while changing password');
-        } finally {
-            btn.innerText = 'Update Password';
-            btn.disabled = false;
-        }
-    });
+document.getElementById('nsDate').textContent = new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
+document.getElementById('nsLogout').addEventListener('click',()=>{localStorage.clear(); window.location.href='{% url "landing_page" %}';});
 </script>
 {% endblock content %}
