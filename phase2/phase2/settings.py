@@ -34,6 +34,12 @@ CSRF_TRUSTED_ORIGINS = ["https://eyesphere-phase2-mpko.onrender.com","https://ne
                                                         
 # Application definition
 
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+
+SESSION_COOKIE_HTTPONLY = True
+
+
 INSTALLED_APPS = [
     'whitenoise.runserver_nostatic',
     'django.contrib.admin',
