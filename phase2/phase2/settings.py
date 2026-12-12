@@ -118,13 +118,14 @@ else:
             }
         }
 
-for database_alias, environment_variable in (
-    ('read_replica', 'READ_DATABASE_URL'),
-    ('analytics', 'ANALYTICS_DATABASE_URL'),
-):
-    database_url = config(environment_variable, default='')
-    if database_url:
-        DATABASES[database_alias] = database_config(database_url)
+if not USE_SQLITE:
+    for database_alias, environment_variable in (
+        ('read_replica', 'READ_DATABASE_URL'),
+        ('analytics', 'ANALYTICS_DATABASE_URL'),
+    ):
+        database_url = config(environment_variable, default='')
+        if database_url:
+            DATABASES[database_alias] = database_config(database_url)
 
 DATABASE_ROUTERS = ['phase2.db_router.PrimaryReplicaRouter']
 

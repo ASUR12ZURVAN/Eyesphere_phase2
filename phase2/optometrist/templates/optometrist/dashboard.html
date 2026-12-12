@@ -1,7 +1,7 @@
 {% extends "optometrist/base.html" %}
 {% load static %}
 
-{% block title %}Admin Dashboard | NetraScreen{% endblock title %}
+{% block title %}Optometrist Dashboard | NetraScreen{% endblock title %}
 
 {% block extra_head %}
 <style>
@@ -54,62 +54,78 @@
             <div><strong>NetraScreen</strong><small>by EyeSphere</small></div>
         </div>
         <nav class="ns-nav">
-            <a class="active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Admin Dashboard</a>
-            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>My Patients</a>
-            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg>Doctors</a>
-            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Appointments</a>
-            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>Camp Booking</a>
-            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h18v18H3zM7 8h10M7 12h6M7 16h8"/></svg>Examination</a>
-            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5M4 19h16M7 16l4-5 3 3 5-7"/></svg>Analytics</a>
-            <a href="{% url 'admin:index' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20H11v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L6.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H5v-2.5h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L6.2 8.5 8 6.7l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V5.5H15v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v2.5h-.1a1.7 1.7 0 0 0-1.5 1.5z"/></svg>System Settings</a>
+            <a class="active" href="{% url 'optometrist_dashboard' %}" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+            <a href="{% url 'new_examination_page' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>New Examination</a>
+            <a href="#examinations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>My Patients</a>
+            <a href="#doctors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg>Doctors</a>
+            <a href="{% url 'cmp_record_page' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h18v18H3zM7 8h10M7 12h6M7 16h8"/></svg>CMP Records</a>
             <button type="button" id="nsLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 17l5-5-5-5M15 12H3M15 3h6v18h-6"/></svg>Log Out</button>
         </nav>
-        <div class="ns-profile"><div class="ns-avatar">{{ request.user.name|first|upper }}</div><div><strong style="display:block;font-size:12px">{{ request.user.name }}</strong><span style="font-size:10px;color:#aebcd0">Administrator</span></div></div>
+        <div class="ns-profile"><div class="ns-avatar">{{ request.user.name|first|upper }}</div><div><strong style="display:block;font-size:12px">{{ request.user.name }}</strong><span style="font-size:10px;color:#aebcd0">Optometrist</span></div></div>
     </aside>
     <main class="ns-main">
         <header class="ns-topbar">
             <button class="icon-button mobile-menu" type="button" onclick="document.getElementById('nsSidebar').classList.toggle('open')">☰</button>
-            <input class="ns-search" type="search" placeholder="Search patients, camps, doctors">
-            <button class="icon-button" aria-label="Notifications">♧</button>
+            <input class="ns-search" id="dashboardSearch" type="search" placeholder="Search patients or doctors" aria-label="Search patients or doctors">
             <div class="ns-avatar" style="width:36px;height:36px">{{ request.user.name|first|upper }}</div>
         </header>
-        <section class="ns-content">
-            <div class="ns-heading"><div><h1>Welcome, {{ request.user.name|default:"Administrator" }}!</h1><p>Here is the latest EyeSphere overview.</p></div><div class="date-chip">◷ <span id="nsDate"></span></div></div>
-            <div class="stats-grid">
-                <div class="ns-card stat-card"><div class="stat-icon">♙</div><div><div class="stat-value">{{ total_patients|default:0 }}</div><div class="stat-label">Total Patients</div><div class="trend">↗ 8.5% this month</div></div></div>
-                <div class="ns-card stat-card"><div class="stat-icon">♙</div><div><div class="stat-value">{{ total_doctors|default:0 }}</div><div class="stat-label">Active Doctors</div><div class="trend">↗ 3.2% this month</div></div></div>
-                <div class="ns-card stat-card"><div class="stat-icon">▣</div><div><div class="stat-value">{{ active_examinations|default:0 }}</div><div class="stat-label">Appointments</div><div class="trend">↗ 12.4% this month</div></div></div>
-                <div class="ns-card stat-card"><div class="stat-icon">⌂</div><div><div class="stat-value">{{ corporate_camps|default:0 }}</div><div class="stat-label">Corporate Camps</div><div class="trend">↗ 5.8% this month</div></div></div>
+        <section class="ns-content" id="overview">
+            <div class="ns-heading">
+                <div><h1>Welcome, {{ request.user.name }}!</h1><p>Manage patient examinations and send reports to your doctors.</p></div>
+                <a class="date-chip" href="{% url 'new_examination_page' %}" style="text-decoration:none;background:#2e6aa1;color:#fff;border-color:#2e6aa1;font-weight:600">＋ New Examination</a>
             </div>
-            <div class="dashboard-grid">
+            <div class="stats-grid">
+                <div class="ns-card stat-card"><div class="stat-icon">♙</div><div><div class="stat-value">{{ total_patients }}</div><div class="stat-label">My Patients</div></div></div>
+                <div class="ns-card stat-card"><div class="stat-icon">♙</div><div><div class="stat-value">{{ total_doctors }}</div><div class="stat-label">Available Doctors</div></div></div>
+                <div class="ns-card stat-card"><div class="stat-icon">▣</div><div><div class="stat-value">{{ active_examinations }}</div><div class="stat-label">Awaiting Doctor Review</div></div></div>
+                <div class="ns-card stat-card"><div class="stat-icon">⌂</div><div><div class="stat-value">{{ examinations|length }}</div><div class="stat-label">Examinations Created</div></div></div>
+            </div>
+            <div class="dashboard-grid" id="examinations">
                 <section class="ns-card panel">
-                    <div class="panel-header"><h2>Recent Patients</h2><a href="{% url 'admin:optometrist_patient_changelist' %}">View All</a></div>
-                    <table class="patient-table"><thead><tr><th>Patient</th><th>Doctor</th><th>Visit Date</th><th>Status</th></tr></thead><tbody>
+                    <div class="panel-header"><h2>My Patient Examinations</h2><a href="{% url 'new_examination_page' %}">Create report</a></div>
+                    <table class="patient-table" id="patientTable"><thead><tr><th>Patient</th><th>Assigned Doctor</th><th>Visit Date</th><th>Status</th><th>Action</th></tr></thead><tbody>
                     {% for exam in examinations|slice:":6" %}
-                    <tr><td><span class="avatar">{{ exam.patient.name|slice:":1"|upper }}</span>{{ exam.patient.name }}</td><td>{% if exam.consultant %}Dr. {{ exam.consultant.name }}{% else %}Not assigned{% endif %}</td><td>{{ exam.created_at|date:"d M Y"|default:"—" }}</td><td><span class="status {% if not exam.is_completed %}pending{% endif %}">{% if exam.is_completed %}Completed{% else %}Pending{% endif %}</span></td></tr>
+                    <tr data-search="{{ exam.patient.name|lower }} {{ exam.patient.phone_number|default:'' }} {{ exam.consultant.name|default:''|lower }}">
+                        <td><span class="avatar">{{ exam.patient.name|slice:":1"|upper }}</span>{{ exam.patient.name }}<small style="display:block;margin-left:44px;color:#8797a5">{{ exam.patient.phone_number|default:"No phone number" }}</small></td>
+                        <td>{% if exam.consultant %}Dr. {{ exam.consultant.name }}{% else %}Not assigned{% endif %}</td>
+                        <td>{{ exam.created_at|date:"d M Y"|default:"—" }}</td>
+                        <td><span class="status {% if not exam.is_completed %}pending{% endif %}">{% if exam.is_completed %}Completed{% else %}Pending{% endif %}</span></td>
+                        <td><a href="{% url 'new_examination_page' %}?phone={{ exam.patient.phone_number|urlencode }}{% if exam.consultant_id %}&amp;consultant={{ exam.consultant_id }}{% endif %}" style="color:#2b78a3;text-decoration:none;font-weight:600">New report</a></td>
+                    </tr>
                     {% empty %}
-                    <tr><td colspan="4" style="padding:28px;text-align:center;color:#8797a5">No patient examinations yet.</td></tr>
+                    <tr><td colspan="5" style="padding:28px;text-align:center;color:#8797a5">No patient examinations yet. <a href="{% url 'new_examination_page' %}" style="color:#2b78a3">Enter patient details and create your first report.</a></td></tr>
                     {% endfor %}
                     </tbody></table>
                 </section>
-                <section class="ns-card panel">
-                    <div class="panel-header"><h2>Patient Screening</h2><a href="{% url 'admin:optometrist_eyeexamination_changelist' %}">Details</a></div>
-                    <div class="donut-wrap"><div class="donut"></div><div class="legend"><div><span><i style="background:#2e86a8"></i>Normal</span><strong>82%</strong></div><div><span><i style="background:#65b6cd"></i>Review</span><strong>12%</strong></div><div><span><i style="background:#e9f1f5"></i>High Risk</span><strong>6%</strong></div></div></div>
+
+                <section class="ns-card panel" id="doctors">
+                    <div class="panel-header"><h2>Available Doctors</h2><a href="{% url 'new_examination_page' %}">Refer a patient</a></div>
+                    <div id="doctorList">
+                    {% for doctor in doctors %}
+                    <div class="activity-item" data-search="{{ doctor.name|lower }} {{ doctor.specialization|default:''|lower }}">
+                        <div class="activity-dot"></div>
+                        <div style="flex:1"><strong>Dr. {{ doctor.name }}</strong><span>{{ doctor.specialization|default:doctor.qualification|default:"Doctor" }}</span></div>
+                        <a href="{% url 'new_examination_page' %}?consultant={{ doctor.id }}" style="color:#2b78a3;text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap">Refer</a>
+                    </div>
+                    {% empty %}
+                    <div class="activity-item"><div><strong>No doctors are currently available.</strong><span>Contact your administrator to add an active doctor.</span></div></div>
+                    {% endfor %}
+                    </div>
                 </section>
-            </div>
-            <div class="bottom-grid">
-                <section class="ns-card panel"><div class="panel-header"><h2>Recent Activity</h2><a href="#">View All</a></div>
-                    {% for exam in examinations|slice:":4" %}<div class="activity-item"><div class="activity-dot"></div><div><strong>{{ exam.patient.name }}</strong><span>{% if exam.is_completed %}Examination completed{% else %}Examination awaiting review{% endif %} · {{ exam.created_at|timesince }} ago</span></div></div>{% empty %}<div class="activity-item"><div class="activity-dot"></div><div><strong>No recent activity</strong><span>New patient updates will appear here.</span></div></div>{% endfor %}
-                </section>
-                <section class="ns-card panel"><div class="panel-header"><h2>Corporate Camps</h2><a href="#">Manage Camps</a></div><div class="camp-list">
-                    {% for company in company_names|slice:":4" %}<div class="camp-item"><strong>{{ company|default:"Corporate Camp" }}</strong><span>Corporate patient camp</span></div>{% empty %}<div class="camp-item"><strong>Eye wellness camp</strong><span>Schedule a new camp</span></div><div class="camp-item"><strong>Community screening</strong><span>View participating patients</span></div>{% endfor %}
-                </div></section>
             </div>
         </section>
     </main>
 </div>
 <script>
-document.getElementById('nsDate').textContent = new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
-document.getElementById('nsLogout').addEventListener('click',()=>{localStorage.clear(); window.location.href='{% url "landing_page" %}';});
+document.getElementById('nsLogout').addEventListener('click', () => {
+    localStorage.clear();
+    window.location.href = '{% url "landing_page" %}';
+});
+document.getElementById('dashboardSearch').addEventListener('input', (event) => {
+    const query = event.target.value.trim().toLowerCase();
+    document.querySelectorAll('#patientTable tbody tr[data-search], #doctorList [data-search]').forEach((row) => {
+        row.hidden = !row.dataset.search.includes(query);
+    });
+});
 </script>
 {% endblock content %}
