@@ -1501,6 +1501,56 @@
                     </div>
                 </div>
 
+                <div class="card" style="margin-bottom:2rem;">
+                    <div class="card-header">
+                        <h2>One-to-one doctor sessions</h2>
+                        <span>Request a private video consultation</span>
+                    </div>
+                    <div class="card-body">
+                        <p style="color:var(--text-muted);margin-bottom:1rem;">
+                            A doctor will choose a date and time. Once scheduled, your meeting reminder and join button will appear here.
+                        </p>
+                        {% if has_pending_session %}
+                        <button class="btn" type="button" disabled
+                            style="background:#94a3b8;color:#fff;border:0;padding:.7rem 1rem;border-radius:8px;cursor:not-allowed;">
+                            Request awaiting scheduling
+                        </button>
+                        {% else %}
+                        <button class="btn" type="button" onclick="requestOnlineSession()"
+                            style="background:var(--primary);color:#fff;border:0;padding:.7rem 1rem;border-radius:8px;cursor:pointer;">
+                            Request a one-to-one session
+                        </button>
+                        {% endif %}
+                        <span id="sessionResponse" role="status" style="display:none;margin-left:.75rem;color:var(--primary);"></span>
+                        {% if session_requests %}
+                        <div style="display:grid;gap:1rem;margin-top:1.5rem;">
+                            {% for session in session_requests %}
+                            <div style="padding:1rem;border:1px solid var(--border);border-radius:10px;">
+                                {% if session.status == 'approved' and session.scheduled_time %}
+                                <strong>Upcoming online session</strong>
+                                <p style="margin:.45rem 0;color:var(--text-muted);">
+                                    {{ session.scheduled_time|date:"l, d M Y, H:i" }}
+                                    {% if session.doctor %} · Dr. {{ session.doctor.name }}{% endif %}
+                                </p>
+                                {% if session.meet_link %}
+                                <a href="{% url 'patient_session_join' session.id %}" target="_blank" rel="noopener noreferrer"
+                                    style="display:inline-block;background:var(--primary);color:#fff;text-decoration:none;padding:.55rem .9rem;border-radius:7px;">
+                                    Join scheduled session
+                                </a>
+                                {% endif %}
+                                {% elif session.status == 'pending' %}
+                                <strong>Request awaiting scheduling</strong>
+                                <p style="margin:.45rem 0 0;color:var(--text-muted);">Requested {{ session.created_at|date:"d M Y" }}. We will show the appointment reminder here once a doctor schedules it.</p>
+                                {% else %}
+                                <strong>Session request {{ session.get_status_display|lower }}</strong>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
                 {% if examinations %}
                 <div class="card" style="margin-bottom:2rem;border-radius:20px;">
                     <div class="card-body">
@@ -2962,18 +3012,19 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}',
                     }
                 });
                 const data = await response.json();
-                if (data.status === 'success') {
+                if (response.ok && data.status === 'success') {
                     const el = document.getElementById('sessionResponse');
                     el.style.display = 'block';
-                    el.innerText = 'Approval request sent';
+                    el.innerText = data.message;
                     setTimeout(() => {
                         window.location.reload();
                     }, 2000);
                 } else {
-                    alert('Error: ' + data.message);
+                    alert(data.message || data.error || 'Could not send your session request.');
                 }
             } catch (err) {
                 console.error(err);

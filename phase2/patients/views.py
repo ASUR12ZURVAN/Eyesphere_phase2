@@ -32,6 +32,8 @@ from django.utils import timezone
 from datetime import timedelta
 from django.shortcuts import get_object_or_404
 from django.views import View
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from django.http import HttpResponse
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -288,6 +290,7 @@ class PatientRegistrationQRView(View):
         return response
 
 
+@method_decorator(never_cache, name='dispatch')
 class PatientDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
     template_name = 'patients/dashboard.html'
     login_url = '/patient/api/login/'
@@ -324,7 +327,12 @@ class PatientDashboardView(LoginRequiredMixin, UserPassesTestMixin, TemplateView
         context['patient_records'] = patient_records
         context['examinations'] = examinations
         context['screening_results'] = screening_results
-        context['session_requests'] = OnlineSessionRequest.objects.filter(user=user).order_by('-created_at')
+        context['session_requests'] = OnlineSessionRequest.objects.filter(
+            user=user
+        ).select_related('doctor').order_by('-created_at')
+        context['has_pending_session'] = context['session_requests'].filter(
+            status='pending'
+        ).exists()
         context['bookings'] = AppointmentBooking.objects.filter(user=user)
         
         # Redemption data
@@ -453,19 +461,60 @@ class PatientLogoutView(APIView):
         return redirect('patient_login_page')
 
 class RequestOnlineSessionView(APIView):
-    authentication_classes = [CsrfExemptSessionAuth]
+    authentication_classes = [SessionAuthentication]
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        try:
-            user = Optometrist.objects.using('default').get(pk=request.user.pk)
-            OnlineSessionRequest.objects.create(
-                user=user,
-                status='pending'
+        if request.user.role != 'patient':
+            return Response(
+                {'status': 'error', 'message': 'Only patients can request an online session.'},
+                status=status.HTTP_403_FORBIDDEN,
             )
-            return Response({'status': 'success', 'message': 'approval request sent'})
-        except Exception as e:
-            return Response({'status': 'error', 'message': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        with transaction.atomic(using='default'):
+            user = (
+                Optometrist.objects.using('default')
+                .select_for_update()
+                .get(pk=request.user.pk)
+            )
+            if OnlineSessionRequest.objects.using('default').filter(
+                user=user,
+                status='pending',
+            ).exists():
+                return Response(
+                    {'status': 'error', 'message': 'You already have a request awaiting scheduling.'},
+                    status=status.HTTP_409_CONFLICT,
+                )
+
+            OnlineSessionRequest.objects.using('default').create(
+                user=user,
+                status='pending',
+            )
+        return Response(
+            {'status': 'success', 'message': 'Your request was sent to the doctors.'},
+        )
+
+
+class PatientSessionJoinView(LoginRequiredMixin, UserPassesTestMixin, View):
+    login_url = '/patient/api/login/'
+
+    def test_func(self):
+        return self.request.user.role == 'patient'
+
+    def get(self, request, pk):
+        session_request = get_object_or_404(
+            OnlineSessionRequest,
+            pk=pk,
+            user=request.user,
+            status='approved',
+        )
+        if not session_request.meet_link:
+            return HttpResponse('The meeting link is not available.', status=404)
+
+        response = redirect(session_request.meet_link)
+        response['Cache-Control'] = 'no-store'
+        response['Referrer-Policy'] = 'no-referrer'
+        return response
 
 # ============ PDF Download Views ============
 

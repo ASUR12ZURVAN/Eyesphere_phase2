@@ -5,10 +5,19 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate, login
 from django.shortcuts import render
 from django.views.generic import TemplateView
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+from rest_framework.authentication import SessionAuthentication
 from optometrist.models import Optometrist, Patient, EyeExamination  # Using the same user model and Patient model
 from patients.models import OnlineSessionRequest
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db import transaction
+from django.http import HttpResponse
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
+from django.views.generic import View
 
+@method_decorator(never_cache, name='dispatch')
 class DoctorDashboardPageView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
     template_name = 'doctors/dashboard.html'
     login_url = '/doctor/api/login/'
@@ -161,36 +170,107 @@ class AcceptAndConsultView(LoginRequiredMixin, UserPassesTestMixin, TemplateView
         
         return redirect('doctor_dashboard')
 
-from patients.views import CsrfExemptSessionAuth
-
 from phase2.google_calendar_utils import create_meet_event
 
 class ScheduleSessionView(APIView):
-    authentication_classes = [CsrfExemptSessionAuth]
+    authentication_classes = [SessionAuthentication]
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
         if request.user.role != 'doctor':
             return Response({'error': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
-            
-        session_request = get_object_or_404(OnlineSessionRequest, pk=pk)
-        scheduled_time = request.data.get('scheduled_time')
-        
+        scheduled_time = parse_datetime(str(request.data.get('scheduled_time', '')))
         if not scheduled_time:
-            return Response({'error': 'Time is required'}, status=status.HTTP_400_BAD_REQUEST)
-        
-        # Automate Google Meet Link generation
-        meet_link, error = create_meet_event(scheduled_time, summary=f"Eye Consultation with {session_request.user.name}")
-        
-        if error:
-            # Fallback to manual link if provided, but the request says doctor just sends time/date
-            # So if error, we probably need to alert
-            return Response({'error': f'Failed to generate Google Meet link: {error}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-            
-        session_request.doctor = request.user
-        session_request.scheduled_time = scheduled_time
-        session_request.meet_link = meet_link
-        session_request.status = 'approved'
-        session_request.save()
-        
-        return Response({'status': 'success', 'message': 'Session scheduled successfully', 'meet_link': meet_link})
+            return Response(
+                {'error': 'Enter a valid date and time.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if timezone.is_naive(scheduled_time):
+            scheduled_time = timezone.make_aware(scheduled_time)
+        if scheduled_time <= timezone.now():
+            return Response(
+                {'error': 'The scheduled time must be in the future.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        with transaction.atomic():
+            try:
+                session_request = (
+                    OnlineSessionRequest.objects.select_for_update()
+                    .select_related('user')
+                    .get(pk=pk, status='pending')
+                )
+            except OnlineSessionRequest.DoesNotExist:
+                return Response(
+                    {'error': 'This request is no longer available to schedule.'},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            patient_email = (session_request.user.email or '').strip()
+            if not patient_email:
+                return Response(
+                    {'error': 'The patient needs a registered email address before scheduling.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            doctor_email = (request.user.email or '').strip()
+            if not doctor_email:
+                return Response(
+                    {'error': 'Your doctor account needs a registered email address before scheduling.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            attendees = [patient_email]
+            if doctor_email.lower() != patient_email.lower():
+                attendees.append(doctor_email)
+
+            meet_link, error = create_meet_event(
+                scheduled_time,
+                attendees=attendees,
+            )
+            if error or not meet_link:
+                return Response(
+                    {'error': error or 'Google Calendar did not return a Meet link.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+
+            session_request.doctor = request.user
+            session_request.scheduled_time = scheduled_time
+            session_request.meet_link = meet_link
+            session_request.status = 'approved'
+            session_request.save(
+                update_fields=[
+                    'doctor',
+                    'scheduled_time',
+                    'meet_link',
+                    'status',
+                    'updated_at',
+                ]
+            )
+
+        return Response({
+            'status': 'success',
+            'message': 'Session scheduled; the patient has been invited by Google Calendar.',
+        })
+
+
+class DoctorSessionJoinView(LoginRequiredMixin, UserPassesTestMixin, View):
+    login_url = '/doctor/api/login/'
+
+    def test_func(self):
+        return self.request.user.role == 'doctor'
+
+    def get(self, request, pk):
+        session_request = get_object_or_404(
+            OnlineSessionRequest,
+            pk=pk,
+            doctor=request.user,
+            status='approved',
+        )
+        if not session_request.meet_link:
+            return HttpResponse('The meeting link is not available.', status=404)
+
+        response = redirect(session_request.meet_link)
+        response['Cache-Control'] = 'no-store'
+        response['Referrer-Policy'] = 'no-referrer'
+        return response

@@ -1,5 +1,8 @@
 from django.urls import path
-from .views import LoginDoctor, DoctorDashboardPageView, DoctorListView ,AcceptAndConsultView, ScheduleSessionView
+from .views import (
+    LoginDoctor, DoctorDashboardPageView, DoctorListView, AcceptAndConsultView,
+    ScheduleSessionView, DoctorSessionJoinView,
+)
 from django.views.generic import RedirectView
 
 urlpatterns = [
@@ -12,4 +15,5 @@ urlpatterns = [
     path('dashboard/', RedirectView.as_view(pattern_name='doctor_dashboard', permanent=True)),
     path('consult/<int:pk>/', AcceptAndConsultView.as_view(), name='doctor_consult_entry'),
     path('api/schedule-session/<int:pk>/', ScheduleSessionView.as_view(), name='schedule_online_session'),
+    path('sessions/<int:pk>/join/', DoctorSessionJoinView.as_view(), name='doctor_session_join'),
 ]

@@ -2,7 +2,10 @@ import os
 from google_auth_oauthlib.flow import InstalledAppFlow
 
 # Scopes for Google Calendar
-SCOPES = ['https://www.googleapis.com/auth/calendar']
+SCOPES = [
+    'https://www.googleapis.com/auth/calendar.events',
+    'https://www.googleapis.com/auth/meetings.space.created',
+]
 
 def main():
     """

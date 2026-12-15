@@ -1,0 +1,18 @@
+# Copy these settings into your existing .env, or set them in deployment.
+# Enable Google Calendar API and Google Meet REST API in Google Cloud.
+# Generate a refresh token with phase2/scripts/get_google_token.py. The OAuth
+# account should be the doctor/clinic host account; the script requests Calendar
+# event and Meet-space creation scopes. Re-consent if the token lacks either.
+GOOGLE_CLIENT_ID=your-google-oauth-client-id
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+GOOGLE_REFRESH_TOKEN=your-google-oauth-refresh-token
+GOOGLE_CALENDAR_ID=primary
+
+# Use the clinic's IANA timezone, for example Asia/Kolkata. Calendar events and
+# the patient's portal show appointments in this timezone; doctors enter times
+# in their device's local timezone.
+TIME_ZONE=UTC
+
+# Meetings are created with RESTRICTED access, with the patient and doctor added
+# as Meet members. Patients must use a Google account matching their registered
+# email. Uninvited callers can knock; the doctor must deny unknown join requests.

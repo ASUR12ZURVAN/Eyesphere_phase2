@@ -7,7 +7,7 @@ from .views import (
     UpdatePatientProfileView, RedeemServiceView, GetOptometristsView, BookHomeTestView, GetPatientProfileView,
     SubmitPatientQueryView, RequestOTPView, ResetPasswordView, RequestChangePasswordOTPView, ChangePasswordView,
     AppointmentBookingView,
-    PatientOnboardingView, OnboardPatientApiView
+    PatientOnboardingView, OnboardPatientApiView, PatientSessionJoinView
 )
 from .views import PatientRegistrationQRView, PatientRegistrationView
 
@@ -32,6 +32,7 @@ urlpatterns = [
     path('api/save-screening-result/', SaveScreeningResultView.as_view(), name='save_screening_result'),
     path('api/screening-results/', GetScreeningResultsView.as_view(), name='get_screening_results'),
     path('api/request-session/', RequestOnlineSessionView.as_view(), name='request_online_session'),
+    path('sessions/<int:pk>/join/', PatientSessionJoinView.as_view(), name='patient_session_join'),
     path('api/update-retention/', UpdateRetentionTimeView.as_view(), name='update_retention_time'),
     
     # PDF downloads
