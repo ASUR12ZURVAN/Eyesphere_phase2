@@ -458,8 +458,9 @@ class RequestOnlineSessionView(APIView):
 
     def post(self, request):
         try:
+            user = Optometrist.objects.using('default').get(pk=request.user.pk)
             OnlineSessionRequest.objects.create(
-                user=request.user,
+                user=user,
                 status='pending'
             )
             return Response({'status': 'success', 'message': 'approval request sent'})

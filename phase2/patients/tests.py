@@ -6,7 +6,7 @@ from unittest.mock import patch
 from rest_framework.test import APITestCase
 
 from optometrist.models import Optometrist, Patient
-from patients.models import ScreeningTestResult
+from patients.models import OnlineSessionRequest, ScreeningTestResult
 
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
@@ -160,3 +160,27 @@ class ScreeningResultsApiTests(APITestCase):
         self.assertEqual(response.data['results'][0]['result'], {
             'score': 'OSDI: 12/100 - Normal',
         })
+
+
+class OnlineSessionRequestApiTests(APITestCase):
+    def setUp(self):
+        self.user = Optometrist.objects.create_user(
+            phone_number='9990001115',
+            name='Session Request Patient',
+            password='test-pass-123',
+            role='patient',
+        )
+        self.client.force_authenticate(user=self.user)
+        self.url = '/patient/api/request-session/'
+
+    def test_creates_request_when_authenticated_user_was_loaded_from_replica(self):
+        self.user._state.db = 'read_replica'
+
+        response = self.client.post(self.url, {}, format='json', secure=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['status'], 'success')
+        session_request = OnlineSessionRequest.objects.using('default').get(
+            user_id=self.user.pk
+        )
+        self.assertEqual(session_request.status, 'pending')
