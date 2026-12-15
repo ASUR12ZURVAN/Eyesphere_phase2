@@ -42,6 +42,18 @@ class OptometristDashboardTests(TestCase):
         self.assertContains(response, 'name="consultant_id"')
         self.assertContains(response, 'Dr. Test Doctor')
 
+    def test_access_token_can_be_refreshed(self):
+        refresh = RefreshToken.for_user(self.optometrist)
+
+        response = self.client.post(
+            reverse('token_refresh'),
+            data=json.dumps({'refresh': str(refresh)}),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertIn('access', response.json())
+
     def test_optometrist_can_submit_full_report_to_selected_doctor(self):
         response = self.client.post(
             reverse('create_exam_api'),
