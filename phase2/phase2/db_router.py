@@ -13,7 +13,14 @@ class PrimaryReplicaRouter:
         return 'default'
 
     def allow_relation(self, obj1, obj2, **hints):
-        if obj1._state.db == obj2._state.db:
+        db1 = obj1._state.db
+        db2 = obj2._state.db
+        if db1 == db2:
+            return True
+        if (
+            'read_replica' in settings.DATABASES
+            and {db1, db2} == {'default', 'read_replica'}
+        ):
             return True
         return None
 
