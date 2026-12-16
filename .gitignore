@@ -3,6 +3,16 @@ SECURITY_VULNERABILITIES_REPORT.md
 phase2/.env
 phase2/.env
 /phase2
+!/phase2/
+/phase2/*
+!/phase2/optometrist/
+/phase2/optometrist/*
+!/phase2/optometrist/templates/
+/phase2/optometrist/templates/*
+!/phase2/optometrist/templates/optometrist/
+/phase2/optometrist/templates/optometrist/*
+!/phase2/optometrist/templates/optometrist/patients.html
+!/phase2/optometrist/templates/optometrist/doctors.html
 phase2/.env
 phase2/.env
 security_report.md

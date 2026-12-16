@@ -1,7 +1,8 @@
 from django.urls import path
 from .views import (
-    RegisterOptometrist, LoginOptometrist, OptometristListView, OptometristDetailView,
-    OptometristDashboardPageView, LandingPageView, CorporateCampQRView, CorporateEnquiryAPIView,
+    RegisterOptometrist, LoginOptometrist, LogoutOptometrist, OptometristListView, OptometristDetailView,
+    OptometristDashboardPageView, OptometristPatientsPageView, OptometristDoctorsPageView,
+    LandingPageView, CorporateCampQRView, CorporateEnquiryAPIView,
     EyeExaminationCreateAPIView, NewExaminationPageView,
     EyeExaminationDetailView, ExaminationByPhoneView, PatientHistoryAPIView, PatientInfoByPhoneView,
     OptometristProfileUpdateAPIView, CorporatePatientsAPIView,
@@ -14,6 +15,7 @@ urlpatterns = [
     # API endpoints
     path('api/register/', RegisterOptometrist.as_view(), name='register_api'),
     path('api/login/', LoginOptometrist.as_view(), name='optometrist_login_page'),
+    path('logout/', LogoutOptometrist.as_view(), name='optometrist_logout'),
     path('api/list/', OptometristListView.as_view(), name='list_api'),
     path('api/<int:pk>/', OptometristDetailView.as_view(), name='detail_api'),
     path('api/profile/update/', OptometristProfileUpdateAPIView.as_view(), name='update_profile_api'),
@@ -31,6 +33,8 @@ urlpatterns = [
     path('corporate/camp-registration-qr.png', CorporateCampQRView.as_view(), name='corporate_camp_qr'),
     path('corporate/enquiry/', CorporateEnquiryAPIView.as_view(), name='corporate_enquiry_api'),
     path('dashboard/', OptometristDashboardPageView.as_view(), name='optometrist_dashboard'),
+    path('patients/', OptometristPatientsPageView.as_view(), name='optometrist_patients'),
+    path('doctors/', OptometristDoctorsPageView.as_view(), name='optometrist_doctors'),
     path('new-examination/', NewExaminationPageView.as_view(), name='new_examination_page'),
     path('cmp/new/', CMPRecordPageView.as_view(), name='cmp_record_page'),
     path('privacy-policy/', TemplateView.as_view(template_name='optometrist/privacy_policy.html'), name='privacy_policy'),

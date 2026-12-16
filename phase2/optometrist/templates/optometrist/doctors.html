@@ -1,0 +1,76 @@
+{% extends "optometrist/base.html" %}
+
+{% block title %}Doctors | NetraScreen{% endblock title %}
+
+{% block extra_head %}
+<style>
+.directory-page { width:100%; max-width:1200px; margin:0 auto; padding:34px 30px 50px; }
+.directory-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:22px; }
+.directory-heading h1 { margin:0 0 5px; text-align:left; font-size:26px; }
+.directory-heading p { margin:0; color:#73869a; }
+.directory-count { padding:9px 13px; border-radius:8px; background:#fff3e9; color:#c87531; font-weight:700; white-space:nowrap; }
+.doctor-search { width:min(360px,100%); height:40px; margin-bottom:18px; padding:0 13px; border:1px solid #e3ebf2; border-radius:8px; background:#fff; }
+.doctor-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.doctor-card { padding:20px; background:#fff; border:1px solid #e6edf3; border-radius:11px; box-shadow:0 5px 18px rgba(30,73,109,.04); }
+.doctor-card[hidden] { display:none; }
+.doctor-identity { display:flex; align-items:center; gap:13px; margin-bottom:16px; }
+.doctor-avatar { width:48px; height:48px; display:grid; place-items:center; flex:none; border-radius:12px; background:#edf6fb; color:#2779a1; font-size:18px; font-weight:700; }
+.doctor-identity h2 { margin:0; color:#1d3557; font-size:17px; }
+.doctor-identity p { margin:5px 0 0; color:#73869a; font-size:13px; }
+.doctor-details { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 0; border-top:1px solid #edf1f5; border-bottom:1px solid #edf1f5; }
+.doctor-details div { min-width:0; }
+.doctor-details dt { color:#8797a5; font-size:11px; }
+.doctor-details dd { margin:4px 0 0; overflow-wrap:anywhere; color:#41566b; font-size:13px; }
+.doctor-action { display:inline-block; margin-top:16px; padding:9px 13px; border-radius:7px; background:#2e6aa1; color:#fff; font-size:13px; font-weight:700; text-decoration:none; }
+.doctor-empty { grid-column:1/-1; padding:44px 20px; border:1px solid #e6edf3; border-radius:11px; background:#fff; color:#8797a5; text-align:center; }
+@media(max-width:760px) { .directory-page { padding:22px 16px; } .directory-heading { align-items:flex-start; flex-direction:column; } .doctor-grid { grid-template-columns:1fr; } }
+@media(max-width:420px) { .doctor-details { grid-template-columns:1fr; } }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<section class="directory-page">
+    <header class="directory-heading">
+        <div>
+            <h1>Doctors</h1>
+            <p>Browse active doctors and refer patients for review.</p>
+        </div>
+        <div class="directory-count">{{ total_doctors }} available doctor{{ total_doctors|pluralize }}</div>
+    </header>
+
+    <input id="doctorSearch" class="doctor-search" type="search" placeholder="Search doctors or specialties" aria-label="Search doctors">
+
+    <section class="doctor-grid" id="doctorGrid" aria-label="Available doctors">
+        {% for doctor in doctors %}
+        <article class="doctor-card" data-search="{{ doctor.name|lower }} {{ doctor.specialization|default:''|lower }} {{ doctor.qualification|default:''|lower }}">
+            <header class="doctor-identity">
+                <div class="doctor-avatar">{{ doctor.name|first|upper }}</div>
+                <div>
+                    <h2>Dr. {{ doctor.name }}</h2>
+                    <p>{{ doctor.specialization|default:"General practice" }}</p>
+                </div>
+            </header>
+            <dl class="doctor-details">
+                <div><dt>Qualification</dt><dd>{{ doctor.qualification|default:"Not provided" }}</dd></div>
+                <div><dt>Experience</dt><dd>{{ doctor.experience_years }} year{{ doctor.experience_years|pluralize }}</dd></div>
+                <div><dt>Clinic / Hospital</dt><dd>{{ doctor.working_hospital|default:doctor.clinic_address|default:"Not provided" }}</dd></div>
+                <div><dt>Contact</dt><dd>{{ doctor.phone_number }}{% if doctor.email %}<br>{{ doctor.email }}{% endif %}</dd></div>
+                <div><dt>Office Hours</dt><dd>{{ doctor.office_hours|default:"Not provided" }}</dd></div>
+            </dl>
+            <a class="doctor-action" href="{% url 'new_examination_page' %}?consultant={{ doctor.id }}">Refer a patient</a>
+        </article>
+        {% empty %}
+        <div class="doctor-empty">There are no active doctors available right now.</div>
+        {% endfor %}
+    </section>
+</section>
+
+<script>
+document.getElementById('doctorSearch').addEventListener('input', (event) => {
+    const query = event.target.value.trim().toLowerCase();
+    document.querySelectorAll('#doctorGrid [data-search]').forEach((card) => {
+        card.hidden = !card.dataset.search.includes(query);
+    });
+});
+</script>
+{% endblock content %}

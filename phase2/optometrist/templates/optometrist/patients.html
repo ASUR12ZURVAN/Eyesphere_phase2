@@ -1,0 +1,83 @@
+{% extends "optometrist/base.html" %}
+
+{% block title %}My Patients | NetraScreen{% endblock title %}
+
+{% block extra_head %}
+<style>
+.directory-page { width:100%; max-width:1200px; margin:0 auto; padding:34px 30px 50px; }
+.directory-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:22px; }
+.directory-heading h1 { margin:0 0 5px; text-align:left; font-size:26px; }
+.directory-heading p { margin:0; color:#73869a; }
+.directory-count { padding:9px 13px; border-radius:8px; background:#eaf4f9; color:#2779a1; font-weight:700; white-space:nowrap; }
+.directory-panel { overflow:hidden; background:#fff; border:1px solid #e6edf3; border-radius:11px; box-shadow:0 5px 18px rgba(30,73,109,.04); }
+.directory-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 20px; border-bottom:1px solid #edf1f5; }
+.directory-toolbar h2 { margin:0; font-size:16px; }
+.directory-search { width:min(320px,100%); height:38px; padding:0 12px; border:1px solid #e3ebf2; border-radius:8px; background:#f8fafc; }
+.directory-table-wrap { overflow-x:auto; }
+.directory-table { width:100%; border-collapse:collapse; font-size:13px; }
+.directory-table th, .directory-table td { padding:13px 15px; border-bottom:1px solid #edf1f5; text-align:left; white-space:nowrap; }
+.directory-table th { color:#8191a0; font-size:12px; font-weight:600; }
+.directory-table td { color:#4f6274; }
+.directory-table tr:last-child td { border-bottom:0; }
+.patient-name { color:#1d3557; font-weight:700; }
+.patient-detail { display:block; margin-top:4px; color:#8797a5; font-size:11px; }
+.patient-status { display:inline-block; padding:5px 9px; border-radius:20px; background:#edf7f3; color:#2b9271; font-size:11px; font-weight:700; }
+.patient-status.pending { background:#fff3e9; color:#d17a32; }
+.directory-action { color:#2b78a3; text-decoration:none; font-weight:700; }
+.directory-empty { padding:45px 20px !important; color:#8797a5 !important; text-align:center !important; white-space:normal !important; }
+.directory-empty a { display:inline-block; margin-top:12px; color:#2b78a3; font-weight:700; text-decoration:none; }
+@media(max-width:760px) { .directory-page { padding:22px 16px; } .directory-heading { align-items:flex-start; flex-direction:column; } .directory-toolbar { align-items:flex-start; flex-direction:column; } .directory-search { width:100%; } }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<section class="directory-page">
+    <header class="directory-heading">
+        <div>
+            <h1>My Patients</h1>
+            <p>Patients with examinations created by you, showing their latest visit.</p>
+        </div>
+        <div class="directory-count">{{ total_patients }} patient{{ total_patients|pluralize }}</div>
+    </header>
+
+    <section class="directory-panel">
+        <div class="directory-toolbar">
+            <h2>Patient Directory</h2>
+            <input id="patientSearch" class="directory-search" type="search" placeholder="Search name or phone" aria-label="Search patients">
+        </div>
+        <div class="directory-table-wrap">
+            <table class="directory-table">
+                <thead>
+                    <tr><th>Patient</th><th>Age / Gender</th><th>Latest Visit</th><th>Assigned Doctor</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="patientRows">
+                    {% for item in patients %}
+                    <tr data-search="{{ item.patient.name|lower }} {{ item.patient.phone_number|default:'' }}">
+                        <td>
+                            <span class="patient-name">{{ item.patient.name }}</span>
+                            <span class="patient-detail">{{ item.patient.phone_number|default:"No phone number" }}</span>
+                        </td>
+                        <td>{{ item.patient.age }} / {{ item.patient.get_gender_display }}</td>
+                        <td>{{ item.examination.created_at|date:"d M Y" }}</td>
+                        <td>{% if item.examination.consultant %}Dr. {{ item.examination.consultant.name }}{% else %}Not assigned{% endif %}</td>
+                        <td><span class="patient-status {% if not item.examination.is_completed %}pending{% endif %}">{% if item.examination.is_completed %}Completed{% else %}Pending{% endif %}</span></td>
+                        <td><a class="directory-action" href="{% url 'new_examination_page' %}?phone={{ item.patient.phone_number|urlencode }}{% if item.examination.consultant_id %}&amp;consultant={{ item.examination.consultant_id }}{% endif %}">New report</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td class="directory-empty" colspan="6">No patients yet. Create an examination to add a patient to your directory.<br><a href="{% url 'new_examination_page' %}">Create an examination</a></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+
+<script>
+document.getElementById('patientSearch').addEventListener('input', (event) => {
+    const query = event.target.value.trim().toLowerCase();
+    document.querySelectorAll('#patientRows tr[data-search]').forEach((row) => {
+        row.hidden = !row.dataset.search.includes(query);
+    });
+});
+</script>
+{% endblock content %}
