@@ -16,7 +16,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth.hashers import check_password
 from .models import Optometrist
 from .serializers import OptometristSerializer, OptometristProfileSerializer
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.generic import TemplateView
 from django.urls import reverse
 
@@ -24,32 +24,61 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 logger = logging.getLogger(__name__)
 
-class OptometristDashboardPageView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
-    template_name = 'optometrist/dashboard.html'
+class OptometristPortalPageView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
     login_url = '/api/login/'
 
     def test_func(self):
         return self.request.user.role == 'optometrist'
 
+
+class OptometristDashboardPageView(OptometristPortalPageView):
+    template_name = 'optometrist/dashboard.html'
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
         examinations = EyeExamination.objects.filter(optometrist=user).select_related('patient', 'consultant').order_by('-created_at')
-        context['examinations'] = examinations
         context['total_patients'] = examinations.values('patient_id').distinct().count()
         context['total_doctors'] = Optometrist.objects.filter(role='doctor', is_active=True).count()
-        context['doctors'] = Optometrist.objects.filter(role='doctor', is_active=True).order_by('name')
-        context['total_optometrists'] = Optometrist.objects.filter(role='optometrist', is_active=True).count()
         context['active_examinations'] = examinations.filter(is_completed=False).count()
-        
-        # Only corporate optometrists can see corporate data
-        if user.designation == 'corporate':
-            context['corporate_patients'] = Patient.objects.filter(login_type='corporate').order_by('-created_at')
-            context['company_names'] = Patient.objects.filter(login_type='corporate').values_list('company_name', flat=True).distinct()
-        else:
-            context['corporate_patients'] = []
-            context['company_names'] = []
+        context['total_examinations'] = examinations.count()
+        context['recent_examinations'] = examinations[:5]
         return context
+
+
+class OptometristPatientsPageView(OptometristPortalPageView):
+    template_name = 'optometrist/patients.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        examinations = EyeExamination.objects.filter(
+            optometrist=self.request.user,
+        ).select_related('patient', 'consultant').order_by('-created_at')
+
+        latest_by_patient = {}
+        for examination in examinations:
+            latest_by_patient.setdefault(
+                examination.patient_id,
+                {'patient': examination.patient, 'examination': examination},
+            )
+
+        context['patients'] = list(latest_by_patient.values())
+        context['total_patients'] = len(latest_by_patient)
+        return context
+
+
+class OptometristDoctorsPageView(OptometristPortalPageView):
+    template_name = 'optometrist/doctors.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['doctors'] = Optometrist.objects.filter(
+            role='doctor',
+            is_active=True,
+        ).order_by('name')
+        context['total_doctors'] = context['doctors'].count()
+        return context
+
 
 class LandingPageView(TemplateView):
     template_name = 'optometrist/landing.html'
@@ -143,7 +172,7 @@ class RegisterOptometrist(generics.CreateAPIView):
     serializer_class = OptometristSerializer
     permission_classes = [permissions.AllowAny]
 
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 
 class LoginOptometrist(APIView):
     permission_classes = [permissions.AllowAny]
@@ -179,6 +208,13 @@ class LoginOptometrist(APIView):
             })
         
         return Response({'error': 'Invalid credentials'}, status=status.HTTP_401_UNAUTHORIZED)
+
+
+class LogoutOptometrist(View):
+    def post(self, request):
+        logout(request)
+        return redirect('landing_page')
+
 
 class OptometristListView(generics.ListAPIView):
     queryset = Optometrist.objects.filter(is_active=True)

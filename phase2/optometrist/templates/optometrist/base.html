@@ -51,6 +51,85 @@
             overflow-x: hidden;
         }
 
+        body.portal-body {
+            display: block;
+            background: #f4f8fb;
+        }
+
+        .ns-sidebar {
+            width: 220px;
+            min-height: 100vh;
+            background: #1d3557;
+            color: #fff;
+            position: fixed;
+            inset: 0 auto 0 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 20;
+        }
+
+        .ns-brand {
+            height: 82px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255,255,255,.10);
+        }
+
+        .ns-brand img {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #fff;
+        }
+
+        .ns-brand strong { font-size: 18px; line-height: 1; }
+        .ns-brand small { display: block; color: #aebcd0; margin-top: 4px; }
+        .ns-nav { padding: 16px 10px; flex: 1; }
+
+        .ns-nav a, .ns-nav button {
+            width: 100%;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            border: 0;
+            border-radius: 7px;
+            padding: 0 12px;
+            margin: 3px 0;
+            color: #c9d4e3;
+            text-decoration: none;
+            background: transparent;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .ns-nav a.active { background: #2e6aa1; color: #fff; }
+        .ns-nav a:hover, .ns-nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
+        .ns-nav svg { width: 18px; height: 18px; flex: none; }
+        .ns-profile { border-top: 1px solid rgba(255,255,255,.10); padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+        .ns-avatar { width: 38px; height: 38px; border-radius: 50%; background: #eaf5fb; color: #1d3557; display: grid; place-items: center; font-weight: 700; }
+
+        .portal-main {
+            min-height: 100vh;
+            margin-left: 220px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 760px) {
+            .ns-sidebar { width: 180px; }
+            .ns-brand { padding: 14px 12px; }
+            .ns-brand strong { font-size: 15px; }
+            .ns-nav { padding: 12px 8px; }
+            .ns-nav a, .ns-nav button { gap: 8px; padding: 0 8px; font-size: 12px; }
+            .ns-profile { padding: 12px 8px; }
+            .portal-main { margin-left: 180px; }
+        }
+
         .container {
             flex: 1;
             display: flex;
@@ -247,6 +326,10 @@
             font-size: 0.9rem;
             font-weight: 600;
             transition: color 0.2s ease;
+
+            white-space: nowrap;
+            flex-shrink: 0;
+            flex: 0 0 auto;
         }
 
         .nav-link:hover {
@@ -418,7 +501,25 @@
     {% block extra_head %}{% endblock extra_head %}
 </head>
 
-<body>
+<body{% if request.user.is_authenticated and request.user.role == 'optometrist' and request.resolver_match.url_name in 'optometrist_dashboard,optometrist_patients,optometrist_doctors,new_examination_page,cmp_record_page' %} class="portal-body"{% endif %}>
+    {% if request.user.is_authenticated and request.user.role == 'optometrist' and request.resolver_match.url_name in 'optometrist_dashboard,optometrist_patients,optometrist_doctors,new_examination_page,cmp_record_page' %}
+    <aside class="ns-sidebar" id="nsSidebar">
+        <div class="ns-brand">
+            <img src="{% static 'eyesphere_logo.jpg' %}" alt="NetraScreen">
+            <div><strong>NetraScreen</strong><small>by EyeSphere</small></div>
+        </div>
+        <nav class="ns-nav" aria-label="Optometrist navigation">
+            <a href="{% url 'optometrist_dashboard' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+            <a href="{% url 'new_examination_page' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>New Examination</a>
+            <a href="{% url 'optometrist_patients' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>My Patients</a>
+            <a href="{% url 'optometrist_doctors' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg>Doctors</a>
+            <a href="{% url 'cmp_record_page' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h18v18H3zM7 8h10M7 12h6M7 16h8"/></svg>CMP Records</a>
+            <button type="button" id="nsLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 17l5-5-5-5M15 12H3M15 3h6v18h-6"/></svg>Log Out</button>
+        </nav>
+        <div class="ns-profile"><div class="ns-avatar">{{ request.user.name|first|upper }}</div><div><strong style="display:block;font-size:12px">{{ request.user.name }}</strong><span style="font-size:10px;color:#aebcd0">Optometrist</span></div></div>
+    </aside>
+    <main class="portal-main">
+    {% else %}
     <header class="site-header">
         <a href="{% url 'landing_page' %}" class="site-brand" aria-label="NetraScreen by Eyesphere">
             <img src="{% static 'eyesphere_logo.jpg' %}" alt="Eyesphere logo">
@@ -444,9 +545,14 @@
     </header>
 
     <main class="container">
-        {% block content %}{% endblock content %}
+    {% endif %}
+    {% block content %}{% endblock content %}
     </main>
-
+    {% if request.user.is_authenticated and request.user.role == 'optometrist' and request.resolver_match.url_name in 'optometrist_dashboard,optometrist_patients,optometrist_doctors,new_examination_page,cmp_record_page' %}
+    <form id="optometristLogoutForm" method="post" action="{% url 'optometrist_logout' %}" hidden>
+        {% csrf_token %}
+    </form>
+    {% else %}
     <footer class="site-footer animate-fade-in">
         <div class="footer-grid">
             <div class="footer-col">
@@ -485,23 +591,111 @@
             <p>&copy; 2026 EyeSphere. All rights reserved.</p>
         </div>
     </footer>
+    {% endif %}
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 
             const languageSelect = document.getElementById('site-language');
-            const savedLanguage = localStorage.getItem('netrascreen-language') || 'en';
-            languageSelect.value = savedLanguage;
+            if (languageSelect) {
+                const savedLanguage = localStorage.getItem('netrascreen-language') || 'en';
+                languageSelect.value = savedLanguage;
 
-            function applyLanguage(language) {
-                document.documentElement.lang = language;
-                document.querySelectorAll('[data-en][data-hi]').forEach((element) => {
-                    element.textContent = element.dataset[language];
-                });
-                localStorage.setItem('netrascreen-language', language);
+                function applyLanguage(language) {
+                    document.documentElement.lang = language;
+                    document.querySelectorAll('[data-en][data-hi]').forEach((element) => {
+                        element.textContent = element.dataset[language];
+                    });
+                    localStorage.setItem('netrascreen-language', language);
+                }
+
+                applyLanguage(savedLanguage);
+                languageSelect.addEventListener('change', () => applyLanguage(languageSelect.value));
             }
 
-            applyLanguage(savedLanguage);
-            languageSelect.addEventListener('change', () => applyLanguage(languageSelect.value));
+            const logoutForm = document.getElementById('optometristLogoutForm');
+            if (logoutForm) {
+                const portalPaths = new Set([
+                    '{% url "optometrist_dashboard" %}',
+                    '{% url "optometrist_patients" %}',
+                    '{% url "optometrist_doctors" %}',
+                    '{% url "new_examination_page" %}',
+                    '{% url "cmp_record_page" %}'
+                ].map((path) => new URL(path, window.location.origin).pathname));
+                let loggingOut = false;
+                let internalNavigation = false;
+                let continueWithoutLogout = false;
+                let logoutOnPageHide = false;
+
+                function logOut() {
+                    loggingOut = true;
+                    localStorage.clear();
+                    logoutForm.submit();
+                }
+
+                document.getElementById('nsLogout').addEventListener('click', () => {
+                    if (window.confirm('Are you sure you want to log out?')) logOut();
+                });
+
+                document.addEventListener('click', (event) => {
+                    const link = event.target.closest('a[href]');
+                    if (
+                        !link
+                        || link.target === '_blank'
+                        || link.hasAttribute('download')
+                        || event.defaultPrevented
+                        || event.button !== 0
+                        || event.metaKey
+                        || event.ctrlKey
+                        || event.shiftKey
+                        || event.altKey
+                    ) return;
+
+                    const destination = new URL(link.href, window.location.href);
+                    if (destination.origin === window.location.origin && portalPaths.has(destination.pathname)) {
+                        internalNavigation = true;
+                        return;
+                    }
+                    if (window.confirm('Do you want to log out before leaving the optometrist portal?')) {
+                        event.preventDefault();
+                        logOut();
+                    } else {
+                        continueWithoutLogout = true;
+                    }
+                });
+
+                window.addEventListener('beforeunload', (event) => {
+                    if (loggingOut || internalNavigation || continueWithoutLogout) return;
+
+                    const referrerPath = document.referrer
+                        ? new URL(document.referrer, window.location.href).pathname
+                        : '';
+                    if (portalPaths.has(referrerPath)) return;
+
+                    event.preventDefault();
+                    event.returnValue = '';
+                    logoutOnPageHide = true;
+                });
+
+                window.addEventListener('pagehide', () => {
+                    if (logoutOnPageHide && !loggingOut) {
+                        navigator.sendBeacon(logoutForm.action, new FormData(logoutForm));
+                    }
+                });
+
+                function updateActiveNavigation() {
+                    document.querySelectorAll('.ns-nav a').forEach((link) => {
+                        const destination = new URL(link.href, window.location.href);
+                        const isActive = destination.pathname === window.location.pathname
+                            && (destination.hash ? destination.hash === window.location.hash : !window.location.hash);
+                        link.classList.toggle('active', isActive);
+                        if (isActive) link.setAttribute('aria-current', 'page');
+                        else link.removeAttribute('aria-current');
+                    });
+                }
+
+                updateActiveNavigation();
+                window.addEventListener('hashchange', updateActiveNavigation);
+            }
 
             // ===== Retention Time Tracking =====
             const RETENTION_URL = '/patient/api/update-retention/';

@@ -482,27 +482,59 @@
 </style>
 
 <script>
+    async function authenticatedFetch(url, options = {}) {
+        const sendRequest = (accessToken) => {
+            const headers = new Headers(options.headers || {});
+            if (accessToken) {
+                headers.set('Authorization', `Bearer ${accessToken}`);
+            }
+            return fetch(url, { ...options, headers });
+        };
+
+        let response = await sendRequest(localStorage.getItem('access_token'));
+        if (response.status !== 401) return response;
+
+        const refreshToken = localStorage.getItem('refresh_token');
+        if (!refreshToken) return response;
+
+        const refreshResponse = await fetch('{% url "token_refresh" %}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh: refreshToken })
+        });
+
+        if (!refreshResponse.ok) {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            return response;
+        }
+
+        const refreshedTokens = await refreshResponse.json();
+        if (!refreshedTokens.access) {
+            throw new Error('Token refresh response did not contain an access token.');
+        }
+
+        localStorage.setItem('access_token', refreshedTokens.access);
+        response = await sendRequest(refreshedTokens.access);
+        return response;
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
         const urlParams = new URLSearchParams(window.location.search);
         const prefillPhone = urlParams.get('phone');
         const prefillConsultant = urlParams.get('consultant');
 
         if (prefillPhone) {
-            const accessToken = localStorage.getItem('access_token');
             try {
                 // 1. Try to fetch pending examination first
-                const examResponse = await fetch(`/api/exams/by-phone/${prefillPhone}/`, {
-                    headers: { 'Authorization': `Bearer ${accessToken}` }
-                });
+                const examResponse = await authenticatedFetch(`/api/exams/by-phone/${prefillPhone}/`);
                 
                 if (examResponse.ok) {
                     const examData = await examResponse.json();
                     populateForm(examData);
                 } else {
                     // 2. Fallback: Fetch basic patient info if no pending exam
-                    const patientResponse = await fetch(`/api/patient-info/${prefillPhone}/`, {
-                        headers: { 'Authorization': `Bearer ${accessToken}` }
-                    });
+                    const patientResponse = await authenticatedFetch(`/api/patient-info/${prefillPhone}/`);
                     if (patientResponse.ok) {
                         const patientData = await patientResponse.json();
                         populatePatientFields(patientData);
@@ -583,14 +615,11 @@
 
     async function fetchPatientHistory(phone) {
         if (!phone) return;
-        const accessToken = localStorage.getItem('access_token');
         const container = document.getElementById('historyContainer');
         const content = document.getElementById('historyListContent');
 
         try {
-            const response = await fetch(`/api/patient-history/${phone}/`, {
-                headers: { 'Authorization': `Bearer ${accessToken}` }
-            });
+            const response = await authenticatedFetch(`/api/patient-history/${phone}/`);
             if (response.ok) {
                 const history = await response.json();
                 if (history.length > 0) {
@@ -630,8 +659,6 @@
         const phone = e.target.value;
         if (!phone) return;
         
-        const accessToken = localStorage.getItem('access_token');
-        
         // Fetch patient history and type (for UI/Logic)
         fetchPatientHistory(phone);
         checkPatientType(phone);
@@ -640,9 +667,7 @@
         const nameField = document.querySelector('input[name="name"]');
         if (!nameField.value) {
             try {
-                const response = await fetch(`/api/patient-info/${phone}/`, {
-                    headers: { 'Authorization': `Bearer ${accessToken}` }
-                });
+                const response = await authenticatedFetch(`/api/patient-info/${phone}/`);
                 if (response.ok) {
                     const patient = await response.json();
                     populatePatientFields(patient);
@@ -658,13 +683,10 @@
             currentPatientType = null;
             return;
         }
-        const accessToken = localStorage.getItem('access_token');
         const consultantSelect = document.querySelector('select[name="consultant_id"]');
         
         try {
-            const response = await fetch(`/api/patient-info/${phone}/`, {
-                headers: { 'Authorization': `Bearer ${accessToken}` }
-            });
+            const response = await authenticatedFetch(`/api/patient-info/${phone}/`);
             if (response.ok) {
                 const data = await response.json();
                 currentPatientType = data.login_type;
@@ -736,14 +758,12 @@
         });
 
         data['bypass_approval'] = bypass;
-        const accessToken = localStorage.getItem('access_token');
 
         try {
-            const response = await fetch('{% url "create_exam_api" %}', {
+            const response = await authenticatedFetch('{% url "create_exam_api" %}', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${accessToken}`,
                     'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
                 },
                 body: JSON.stringify(data)
@@ -754,7 +774,13 @@
                 window.location.href = '{% url "optometrist_dashboard" %}';
             } else {
                 const err = await response.json();
-                alert('Error: ' + (err.error || JSON.stringify(err)));
+                if (response.status === 401) {
+                    localStorage.removeItem('access_token');
+                    localStorage.removeItem('refresh_token');
+                    alert("Your session has expired, so your report wasn't submitted. Please sign in again, then return to this page and submit it.");
+                } else {
+                    alert('Error: ' + (err.error || JSON.stringify(err)));
+                }
             }
         } catch (error) {
             console.error(error);

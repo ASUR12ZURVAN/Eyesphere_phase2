@@ -29,10 +29,79 @@ class OptometristDashboardTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, reverse('new_examination_page'))
-        self.assertContains(response, 'Dr. Test Doctor')
+        self.assertContains(response, f'href="{reverse("optometrist_patients")}"')
+        self.assertContains(response, f'href="{reverse("optometrist_doctors")}"')
+        self.assertContains(response, 'Recent Examinations')
+        self.assertContains(response, 'Quick Actions')
+        self.assertNotContains(response, 'Dr. Test Doctor')
         self.assertNotContains(response, 'System Settings')
         self.assertEqual(response.context['total_patients'], 0)
         self.assertEqual(response.context['active_examinations'], 0)
+
+    def test_sidebar_stays_visible_across_optometrist_pages(self):
+        for page in (
+            'optometrist_dashboard',
+            'optometrist_patients',
+            'optometrist_doctors',
+            'new_examination_page',
+            'cmp_record_page',
+        ):
+            with self.subTest(page=page):
+                response = self.client.get(reverse(page))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'class="ns-sidebar"')
+                self.assertContains(response, 'My Patients')
+                self.assertContains(response, 'Doctors')
+                self.assertContains(response, 'id="nsLogout"')
+                self.assertNotContains(response, 'data-leave-confirm')
+
+    def test_patients_page_shows_each_patient_once_with_latest_examination(self):
+        patient = Patient.objects.create(
+            name='Directory Patient',
+            age=32,
+            gender='female',
+            phone_number='9000000003',
+        )
+        EyeExamination.objects.create(
+            patient=patient,
+            optometrist=self.optometrist,
+            consultant=self.doctor,
+        )
+        EyeExamination.objects.create(
+            patient=patient,
+            optometrist=self.optometrist,
+        )
+
+        response = self.client.get(reverse('optometrist_patients'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_patients'], 1)
+        self.assertContains(response, 'Directory Patient')
+        self.assertContains(response, '9000000003')
+        self.assertNotContains(response, 'Available Doctors')
+
+    def test_doctors_page_is_a_separate_directory(self):
+        response = self.client.get(reverse('optometrist_doctors'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_doctors'], 1)
+        self.assertContains(response, 'Dr. Test Doctor')
+        self.assertContains(response, 'Refer a patient')
+        self.assertNotContains(response, 'Patient Directory')
+
+    def test_optometrist_logout_clears_session(self):
+        response = self.client.post(reverse('optometrist_logout'))
+
+        self.assertRedirects(response, reverse('landing_page'))
+        dashboard_response = self.client.get(reverse('optometrist_dashboard'))
+        self.assertRedirects(
+            dashboard_response,
+            f'{reverse("optometrist_login_page")}?next={reverse("optometrist_dashboard")}',
+            fetch_redirect_response=False,
+        )
+        landing_response = self.client.get(reverse('landing_page'))
+        self.assertNotContains(landing_response, 'class="ns-sidebar"')
 
     def test_new_examination_form_is_reachable_and_lists_doctors(self):
         response = self.client.get(reverse('new_examination_page'))
@@ -41,6 +110,18 @@ class OptometristDashboardTests(TestCase):
         self.assertContains(response, 'name="name"')
         self.assertContains(response, 'name="consultant_id"')
         self.assertContains(response, 'Dr. Test Doctor')
+
+    def test_access_token_can_be_refreshed(self):
+        refresh = RefreshToken.for_user(self.optometrist)
+
+        response = self.client.post(
+            reverse('token_refresh'),
+            data=json.dumps({'refresh': str(refresh)}),
+            content_type='application/json',
+        )
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertIn('access', response.json())
 
     def test_optometrist_can_submit_full_report_to_selected_doctor(self):
         response = self.client.post(
