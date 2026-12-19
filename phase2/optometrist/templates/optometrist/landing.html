@@ -1,7 +1,7 @@
 {% extends "optometrist/base.html" %}
 {% load static %}
 
-{% block title %}NetraScreen by Eyesphere | Digital Eye Care{% endblock title %}
+{% block title %}NetraScreen by EyeSphere | Digital Eye Care{% endblock title %}
 
 {% block extra_head %}
 <style>
@@ -978,11 +978,11 @@
         .hero-grid { grid-template-columns: 1fr; gap: .5rem; padding-top: 2.3rem; }
         .hero h1 { font-size: clamp(2.55rem, 12vw, 3.6rem); }
         .hero-description { font-size: .98rem; }
-        .hero-art { min-height: 260px; margin: -.25rem -1rem .25rem; }
+        .hero-art { min-height: 260px; margin: 0; }
         .eye-art { width: min(100%, 390px); }
-        .hero-chip { right: 0; font-size: .72rem; }
+        .hero-chip { right: .5rem; font-size: .72rem; }
         .hero-chip.chip-one { top: 7%; }
-        .hero-chip.chip-two { top: 39%; right: -.3rem; }
+        .hero-chip.chip-two { top: 39%; right: .25rem; }
         .hero-chip.chip-three { top: 71%; right: .15rem; }
         .benefit-row { gap: .85rem; }
         .benefit { font-size: .76rem; }
@@ -1003,6 +1003,11 @@
     @media (prefers-reduced-motion: reduce) {
         .action-link, .portal-card { transition: none; }
         .action-link:hover, .portal-card:hover { transform: none; }
+    }
+
+    .landing-page > section {
+        background-color: var(--bg-gradient);
+        background-image: none;
     }
 </style>
 {% endblock extra_head %}
@@ -1094,7 +1099,7 @@
             <div class="about-copy">
                 <div class="section-kicker" data-en="About NetraScreen" data-hi="नेत्रस्क्रीन के बारे में">About NetraScreen</div>
                 <h2 data-en="Transforming eye care with technology" data-hi="तकनीक के साथ नेत्र देखभाल में बदलाव">Transforming eye care with technology</h2>
-                <p data-en="NetraScreen is a digital eye-care platform by Eyesphere that brings patients, optometrists, and doctors together for smarter, more accessible, and continuous eye-health management." data-hi="नेत्रस्क्रीन, आईस्फीयर का एक डिजिटल नेत्र देखभाल प्लेटफ़ॉर्म है जो मरीजों, ऑप्टोमेट्रिस्ट और डॉक्टरों को बेहतर, अधिक सुलभ और निरंतर नेत्र स्वास्थ्य प्रबंधन के लिए जोड़ता है।">NetraScreen is a digital eye-care platform by Eyesphere that brings patients, optometrists, and doctors together for smarter, more accessible, and continuous eye-health management.</p>
+                <p data-en="NetraScreen is a digital eye-care platform by EyeSphere that brings patients, optometrists, and doctors together for smarter, more accessible, and continuous eye-health management." data-hi="नेत्रस्क्रीन, आईस्फीयर का एक डिजिटल नेत्र देखभाल प्लेटफ़ॉर्म है जो मरीजों, ऑप्टोमेट्रिस्ट और डॉक्टरों को बेहतर, अधिक सुलभ और निरंतर नेत्र स्वास्थ्य प्रबंधन के लिए जोड़ता है।">NetraScreen is a digital eye-care platform by EyeSphere that brings patients, optometrists, and doctors together for smarter, more accessible, and continuous eye-health management.</p>
                 <div class="values-grid">
                     <article class="value-card">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>

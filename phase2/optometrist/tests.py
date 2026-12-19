@@ -38,7 +38,7 @@ class OptometristDashboardTests(TestCase):
         self.assertEqual(response.context['total_patients'], 0)
         self.assertEqual(response.context['active_examinations'], 0)
 
-    def test_sidebar_stays_visible_across_optometrist_pages(self):
+    def test_hamburger_navigation_is_available_across_optometrist_pages(self):
         for page in (
             'optometrist_dashboard',
             'optometrist_patients',
@@ -51,10 +51,22 @@ class OptometristDashboardTests(TestCase):
 
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, 'class="ns-sidebar"')
+                self.assertContains(response, 'id="nsMenuToggle"')
+                self.assertContains(response, 'aria-controls="nsSidebar"')
                 self.assertContains(response, 'My Patients')
                 self.assertContains(response, 'Doctors')
                 self.assertContains(response, 'id="nsLogout"')
                 self.assertNotContains(response, 'data-leave-confirm')
+
+    def test_landing_page_shows_eye_sphere_social_links_without_tagline(self):
+        response = self.client.get(reverse('landing_page'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'aria-label="EyeSphere social media"')
+        self.assertContains(response, 'aria-label="EyeSphere on Facebook"')
+        self.assertContains(response, 'https://example.com/replace-with-eyesphere-facebook')
+        self.assertContains(response, 'NetraScreen by EyeSphere')
+        self.assertNotContains(response, 'VISION BEYOND LIMIT')
 
     def test_patients_page_shows_each_patient_once_with_latest_examination(self):
         patient = Patient.objects.create(
